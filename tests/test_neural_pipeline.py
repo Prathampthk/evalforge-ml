@@ -53,6 +53,12 @@ def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp
 
     errors = error_analysis(tmp_path / "evaluation/report.json", tmp_path / "errors")
     assert errors["approximate_search_misses"] == []
+    import gzip
+
+    raw_path = tmp_path / "evaluation/queries.json"
+    raw_path.with_suffix(".json.gz").write_bytes(gzip.compress(raw_path.read_bytes()))
+    raw_path.unlink()
+    assert error_analysis(tmp_path / "evaluation/report.json", tmp_path / "compressed-errors") == errors
 
     class FixtureEncoder:
         identity = feature_data.metadata["encoder"]

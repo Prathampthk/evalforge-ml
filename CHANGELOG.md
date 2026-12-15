@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add supervised PyTorch query/document projection heads, multi-positive contrastive training, negative sampling, AdamW, early stopping and checked inference checkpoints over frozen pinned features.
+- Add BM25, pairwise residual reranking, MAP/coverage, validation-only selection, reloadable learned flat/HNSW indexes, a reproducible neural CLI and paired-query error analysis.
+- Record real SciFact training/quality/CPU stage-and-batch results, including the trained-tower regression and reranking improvement, with exact source snapshots and a technical learning guide.
+- Validate 184 local tests and the original deterministic retrieval gate. Phase 2 remains on a local feature branch until a push is explicitly approved.
+
 - Bound LangChain integrations to the RAGAS 0.2-compatible family after a fresh Linux CI install exposed dependency drift; validate caches before imports and smoke-test actual judge integrations.
 
 - Add strict versioned BEIR-compatible corpus/query/qrel manifests and bounded checksum-verified SciFact preparation.

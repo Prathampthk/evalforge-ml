@@ -6,11 +6,36 @@ An extensible machine learning evaluation platform for benchmarking retrieval-au
 
 Version **0.1.0 foundation + unreleased retrieval infrastructure upgrade** · Maintainer: **Pratham Pathak** · [Repository](https://github.com/Prathampthk/evalforge-ml) · [MIT license](LICENSE)
 
+## Phase 2 — Supervised retrieval and ranking
+
+The local Phase 2 implementation adds independent **PyTorch two-tower projection models**, a **trainable pairwise reranker**, BM25, MAP@K/coverage, validation-only hyperparameter selection, learned FAISS artifact reload and per-query error analysis. The pinned MiniLM feature encoder stays frozen. Training uses 646 SciFact queries, validation 161 and final testing 300, after excluding two development/test text overlaps.
+
+| SciFact pipeline | Recall@10 | NDCG@10 |
+|---|---:|---:|
+| TF-IDF | 0.7319 | 0.5924 |
+| BM25 | 0.7843 | 0.6602 |
+| Pretrained dense | 0.7833 | 0.6451 |
+| Trained two-tower | 0.6811 | 0.6030 |
+| TF-IDF + trained ranker, 50 candidates | 0.8057 | 0.6711 |
+
+The trained tower regressed against pretrained dense retrieval. The ranker improved TF-IDF and dense ranking in this experiment. All eight pipelines are evaluated at K=5/10/20 with matched qrels and raw evidence. The final CPU in-process benchmark measures 3.458 ms P95 for learned flat retrieval including MiniLM text encoding, and 3.504 ms with reranking. Batching 16 queries measured 2.08× the sequential encoding throughput on a fixed 32-query workload. These stage scopes and the short workload are documented in the [actual results](docs/phase-2-results.md).
+
+```bash
+python -m pip install -r requirements-training.txt
+# After explicit SciFact/model preparation, using new output paths:
+python -m neural.cli prepare --train-manifest data/scifact/train.manifest.json --test-manifest data/scifact/test.manifest.json --output artifacts/neural/scifact-features-v2
+OMP_NUM_THREADS=1 python -m neural.cli train --config configs/neural/scifact.yaml --output evaluation/reports/phase2-training-v2
+OMP_NUM_THREADS=1 python -m neural.cli validate --config configs/neural/scifact.yaml --run evaluation/reports/phase2-training-v2 --output evaluation/reports/phase2-validation-v1
+OMP_NUM_THREADS=1 python -m neural.cli evaluate --config configs/neural/scifact.yaml --run evaluation/reports/phase2-training-v2 --output evaluation/reports/phase2-test-v2
+```
+
+[Training, architecture, native-runtime setup and all commands](docs/model-training.md) cover embedding export, flat/HNSW indexing, new text queries, inference benchmarks, comparisons and error reports. [Learning guide](docs/learning-guide.md) connects 20 technical topics to actual functions, examples and interview questions. [Architecture decisions](docs/adr/) and the [mandatory audit/plan](docs/phase-2-plan.md) explain reuse and tradeoffs. The local suite passes **184 tests** with 15 new cases. Phase 2 remote CI awaits an explicitly authorized push.
+
 ## Retrieval serving and performance engineering
 
 EvalForge now includes an LLM-free FastAPI retrieval service, concurrent HTTP load tests, and atomic versioned FAISS snapshots shared safely across workers. [Measured HTTP results](docs/SERVING_PERFORMANCE.md): **36,000 real MiniLM retrieval requests, zero errors**, with full embedding/search/HTTP stage distributions. On one CPU host, two workers at 16 concurrent clients delivered **362.8 successful requests/s**, P50/P95/P99 **51.61/81.08/121.15 ms**. This is a short loopback load test, not a production capacity claim; the old sub-millisecond lookup results remain separately labeled.
 
-[Cross-domain experiments](docs/CROSS_DOMAIN_RESULTS.md) compare TF-IDF, dense exact, HNSW and IVF with explicit dataset versions/exclusions. [Snapshot consistency](docs/SNAPSHOT_CONSISTENCY.md) covers concurrent ingestion, pinned readers, checksums, CAS conflicts and restart/crash recovery. Validation: **169 tests passed locally and on Python 3.11 GitHub CI; all eight CI jobs passed**, including actual Docker concurrent update/restart integration ([verified run](https://github.com/Prathampthk/evalforge-ml/actions/runs/41760000510)). See the [audit](docs/PERFORMANCE_AUDIT.md) for scope and limitations.
+[Cross-domain experiments](docs/CROSS_DOMAIN_RESULTS.md) compare TF-IDF, dense exact, HNSW and IVF with explicit dataset versions/exclusions. [Snapshot consistency](docs/SNAPSHOT_CONSISTENCY.md) covers concurrent ingestion, pinned readers, checksums, CAS conflicts and restart/crash recovery. Phase 1 validation recorded **169 tests passed locally and on Python 3.11 GitHub CI; all eight CI jobs passed**, including actual Docker concurrent update/restart integration ([verified run](https://github.com/Prathampthk/evalforge-ml/actions/runs/41760000510)). See the [audit](docs/PERFORMANCE_AUDIT.md) for scope and limitations.
 
 ```bash
 python -m pip install -r requirements-experiments.txt -r requirements-serving.txt
@@ -243,7 +268,7 @@ python -m flake8 .
 python -m mypy
 ```
 
-The pre-upgrade baseline was 72 passed / 24 skipped. The upgrade isolates API startup with mocks so those contract tests run without credentials; explicit in-memory exporters validate telemetry. The current local suite passes 169 tests with no skips. For real-model macOS runs, also follow the native-runtime setup in [serving methodology](docs/SERVING_PERFORMANCE.md). See the [performance audit](docs/PERFORMANCE_AUDIT.md) for current CI and Docker evidence.
+The pre-upgrade baseline was 72 passed / 24 skipped. The upgrade isolates API startup with mocks so those contract tests run without credentials; explicit in-memory exporters validate telemetry. The Phase 2 local suite passes 184 tests with no skips; the historical Phase 1 CI run covered 169. For real-model macOS runs, also follow the native-runtime setup in [serving methodology](docs/SERVING_PERFORMANCE.md). See the [performance audit](docs/PERFORMANCE_AUDIT.md) for current CI and Docker evidence.
 
 Tests exercise loading, embeddings, vector indexes, retrieval, agents, runtime behavior, telemetry, evaluation, and API behavior. Many substitute fake models/clients. CI now includes the API contract tests and a versioned deterministic retrieval regression gate. The larger SciFact workflow runs separately, manually or monthly. See [testing](docs/TESTING.md) and the [release audit](docs/RELEASE_AUDIT.md) for actual validation results and limitations.
 
@@ -264,7 +289,7 @@ The retrieval infrastructure upgrade implements versioned data, lexical/dense/AN
 ### v0.4 — ML Optimization
 
 - Feature extraction for inference configurations and ML-based configuration selection.
-- Model training and validation; comparison against rule-based baselines.
+- Extend the implemented two-tower/ranker training with transformer fine-tuning, more seeds and broader held-out domains.
 - Quality-cost optimization.
 
 ### v1.0 — Production Readiness

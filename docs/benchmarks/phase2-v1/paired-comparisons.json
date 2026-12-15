@@ -1,0 +1,33 @@
+{
+  "report_sha256": "f68c1367db4e34cf076fed1e14e618e554791b41dc01b9341d0efec3dc1571bf",
+  "pairs": [
+    {
+      "left": "tfidf",
+      "right": "tfidf+ranker",
+      "metric": "ndcg@10",
+      "difference_right_minus_left": 0.07860639103992315,
+      "ci95": [
+        0.04230687346731811,
+        0.11739543044128357
+      ],
+      "query_count": 300,
+      "resamples": 2000,
+      "seed": 42,
+      "method": "paired query percentile bootstrap; unadjusted exploratory 95% CI, not a superiority test"
+    },
+    {
+      "left": "bm25",
+      "right": "tfidf+ranker",
+      "metric": "ndcg@10",
+      "difference_right_minus_left": 0.010853314106408544,
+      "ci95": [
+        -0.01939267489086925,
+        0.04251420440285543
+      ],
+      "query_count": 300,
+      "resamples": 2000,
+      "seed": 42,
+      "method": "paired query percentile bootstrap; unadjusted exploratory 95% CI, not a superiority test"
+    }
+  ]
+}

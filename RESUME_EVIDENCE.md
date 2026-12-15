@@ -26,7 +26,7 @@ Tests: `tests/test_shared_snapshots.py`, `test_serving_api.py`, `test_serving_pr
 
 ## Validation and CI
 
-Current local suite: **169 passed, zero skipped**, 16 dependency deprecation warnings. Black, flake8, mypy (37 source files) and Bandit pass. Deterministic retrieval gate retains the original dataset/config/metric contract. `tests/test_dataset_preparation.py` checks exclusions without altering raw evidence. RAGAS SDK import smoke test runs in a subprocess to prevent its global event-loop patches from contaminating unrelated async tests.
+Recorded Phase 1 local suite: **169 passed, zero skipped**, 16 dependency deprecation warnings. Black, flake8, mypy (37 source files) and Bandit pass. Deterministic retrieval gate retains the original dataset/config/metric contract. `tests/test_dataset_preparation.py` checks exclusions without altering raw evidence. RAGAS SDK import smoke test runs in a subprocess to prevent its global event-loop patches from contaminating unrelated async tests.
 
 [CI](.github/workflows/ci.yml) adds a real Docker HTTP/update/volume-restart integration job using a clearly labeled synthetic encoder. Local Docker is unavailable; actual container execution passed in [GitHub CI run 41760000510](https://github.com/Prathampthk/evalforge-ml/actions/runs/41760000510) at commit `f55fd69`: all eight jobs succeeded, including **169 tests under Python 3.11.18**, the deterministic gate, and the volume-backed Docker update/restart check. [Actual report and job evidence](docs/benchmarks/ci-serving-v1/ci-summary.json), [audit](docs/PERFORMANCE_AUDIT.md). This verifies synthetic-encoder container mechanics, not real-model Docker performance. Public benchmark timing is not gated on noisy CI runners.
 
@@ -39,3 +39,10 @@ Current local suite: **169 passed, zero skipped**, 16 dependency deprecation war
 ## Unsupported claims
 
 Production capacity, zero hallucinations, generated-answer accuracy gains, paid judge cost savings, human-judge agreement/false-positive rates, GPU speedups, new model training, long-running memory stability, multi-seed robustness, or unmeasured deployment success. Existing `run_ragas` provenance and optional cost accounting do not replace an actual credentialed and independently validated judge run.
+
+
+## Phase 2 supervised retrieval evidence
+
+The local supervised extension has 184 passing tests and five validation-only training settings over frozen pinned MiniLM features. It adds BM25, independent PyTorch projection heads, pairwise reranking, MAP@K/coverage and real-text CPU benchmarks. The trained tower regressed against pretrained dense retrieval, while TF-IDF plus the learned ranker improved NDCG@10 from 0.5924 to 0.6711 and Recall@10 from 73.19% to 80.57% across the same 300 SciFact test queries.
+
+Three Phase 2 resume bullets and a metric-by-metric mapping to scripts, datasets, raw results and reproduction commands are in [the frozen Phase 2 evidence](docs/benchmarks/phase2-v1/resume-evidence.md). [Actual results and limits](docs/phase-2-results.md) distinguish local training/inference from historical HTTP measurements. Phase 2 remote CI, real GPU execution and learned-model HTTP/container performance are unverified. The transformer stays frozen; learning updates the separate projection heads and ranker.

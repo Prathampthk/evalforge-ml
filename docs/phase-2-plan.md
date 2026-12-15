@@ -72,3 +72,13 @@ Audit and design recorded before implementation. Results and completed validatio
 - Added configurable independent towers, multi-positive contrastive loss, explicit/in-batch negatives, AdamW, validation early stopping and hash-checked tensor checkpoints.
 - Added pairwise residual ranking, BM25, ranking-v3 AP/coverage, source-snapshotted commands and existing FAISS restore integration. Fifteen focused tests pass, including a complete synthetic-feature training/index/query/metric experiment and core Retriever compatibility.
 - Initial exploratory training is retained in ignored output. Final published runs will capture the final implementation and selection artifacts independently.
+
+## Completed milestone evidence
+
+- Trained five real SciFact configurations and a residual pairwise ranker on CPU, with 646/161/300 grouped query splits. Best tower is 128-dimensional, epoch 13. The transformer remained frozen.
+- Froze validation-only model/ANN/pool selection and evaluated eight pipelines at K=5/10/20. Learned flat Recall@10 0.6811/NDCG@10 0.6030 regressed against pretrained dense 0.7833/0.6451. TF-IDF plus ranker achieved 0.8057/0.6711 versus TF-IDF 0.7319/0.5924.
+- Measured actual text encoding/projection/search/reranking stages and batch sizes 1/16/32. The designated primary inference run is v3 after explicit scope/trace handling. Matching flat/HNSW inference candidate budgets are 50; cached quality profiles expose their distinct candidate counts.
+- Ran the complete local suite with 184 passes, zero skips and three dependency warnings. Black, flake8, mypy (48 files), Bandit (zero findings), pip dependency consistency and the unchanged retrieval-v2 regression gate passed. Tiny CI tests include actual training, gradients, artifacts, exact/HNSW, core Retriever compatibility, benchmark math and compressed error-analysis input.
+- Froze four completed reports, eight × 300 raw query records, exact source snapshots, grouped split IDs, losses, validation ablations, paired intervals, charts and human/machine error analysis. Source hashes were checked against captured bytes.
+- Added the mandatory 20-topic code-connected learning guide, training/reproduction guide, architecture decisions, actual-results report and three resume bullets linked to scripts/datasets/results/commands.
+- Remaining limits include frozen backbone/small supervision, one seed/domain, assumed negatives, inference-only checkpoints, actual CUDA execution, learned-model HTTP/container deployment and new remote CI execution. Local feature-branch commits are reviewable. No Phase 2 remote push is authorized by this brief.

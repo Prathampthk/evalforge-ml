@@ -42,3 +42,8 @@ The benchmark writes ignored local output to `evaluation/reports/retrieval-lates
 - Corpus/query sample is small, in-domain, and not held out. Questions overlap corpus terminology. Scores do not establish generalization, answer faithfulness, or dense embedding performance.
 - Timings include TF-IDF query vectorization and retrieval/MMR, but exclude index build, corpus encoding, network, and answer generation. They are serial warm measurements on a 20-passage index, not production latency or concurrent throughput.
 - The next useful evidence is a larger held-out retrieval dataset and a dense-model comparison, followed by corpus-backed answer evaluation. Do not present this baseline as a production RAG speedup.
+
+
+## Phase 2 training and inference measurements
+
+The [Phase 2 report](phase-2-results.md) adds actual supervised two-tower/ranker training, BM25, three ranking cutoffs, MAP/coverage, controlled validation experiments, pairwise error analysis, model/index sizes and sequential/batched text inference. [Reproduction commands](model-training.md) use the existing dataset/index/metric contracts. Warm cached-vector query timings and real text-to-ranked-ID inference have explicit boundaries. The separate serving report covers HTTP behavior. The measured tower regression is documented alongside reranking gains.

@@ -122,3 +122,16 @@ python -m evaluation.docker_check --output reports/docker-integration.json
 See [dataset exclusions and licenses](DATASETS.md), [cross-domain measurements](CROSS_DOMAIN_RESULTS.md), and [current validation status](PERFORMANCE_AUDIT.md). Dense runs remain offline/pinned after model preparation. ArguAna/FiQA have one warm serial repetition, explicitly recorded in their configs, versus three in the preserved SciFact study. Neither implies concurrent HTTP performance. Source snapshots and hashes preserve exact dirty-tree code used for measured runs, even when later maintenance changes the repository.
 
 Current code validation: [CI run 41760000510](https://github.com/Prathampthk/evalforge-ml/actions/runs/41760000510), all eight jobs successful, Python 3.11.18 with 169 tests and actual synthetic-encoder Docker update/restart checks. This is separate from the measured local CPU performance runs; CI did not produce the published MiniLM load timings.
+
+
+## Phase 2 supervised experiments
+
+[model-training.md](model-training.md) documents the actual prepare/train/validate/evaluate/benchmark/embed/index/query/compare/errors commands. `configs/neural/scifact.yaml` predeclares five one-factor training settings and validation-only ANN/pool comparisons. Exact normalized-text grouping yields 646/161/300 query splits after two development exclusions. Shared corpus and previously published test conditions are explicit limits.
+
+Frozen features are inputs to independent PyTorch heads; the transformer is fixed. All known positives among deduplicated in-batch/explicit candidates contribute positive mass to the contrastive objective. A residual ranker uses pairwise softplus loss. Validation NDCG@10 chooses checkpoints and candidate pools; neighbor agreement chooses ANN settings. Reports/checkpoint hashes freeze before final test metrics. Test evaluation compares eight pipelines at three cutoffs.
+
+The added metric version is `ranking-v3-ap-denominator-total-positives`. AP@K divides precision-at-relevant-rank sums by all judged positives; MAP@K macro-averages those values. Nonempty-result coverage, relevant-result hit rate, candidate recall and ANN agreement retain separate meanings. Existing baseline/metric artifacts remain the ranking-v2 compatibility reference.
+
+The designated final runs are `phase2-training-v2`, `phase2-validation-v1`, `phase2-test-v2`, `phase2-inference-v3` and `phase2-analysis-v2` under ignored `evaluation/reports/`. Published summaries, exact sources and compressed raw query observations are under `docs/benchmarks/phase2-v1`. Repeated quality metrics agree exactly. Inference v3 is designated after correcting inherited per-summary scope labels and adding optional CLI telemetry. Runtime comparisons never select the fastest observed run.
+
+Use `python -m neural.cli --trace-exporter console evaluate ...` or `otlp` to export candidate/reranking spans. Default CLI tracing is disabled and training epoch events use the existing structured logging configuration. Stage spans record identifiers/counts, while source/evidence snapshots exclude environment secrets. Detailed quality regressions, improvements, confidence intervals, CPU timing limits and memory definitions are in [phase-2-results.md](phase-2-results.md).

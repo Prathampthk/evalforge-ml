@@ -1,5 +1,6 @@
 """Tables, charts and per-query diagnostics derived solely from completed reports."""
 
+import gzip
 import json
 from pathlib import Path
 
@@ -15,8 +16,16 @@ def completed(path: Path) -> dict:
     return report
 
 
+def query_rows(report_path: Path, report: dict) -> dict:
+    path = report_path.parent / report["raw_queries"]
+    if path.exists():
+        return json.loads(path.read_text())
+    return json.loads(gzip.decompress(Path(str(path) + ".gz").read_bytes()))
+
+
 def comparison(report_path: Path, output: Path) -> None:
     report = completed(report_path)
+    raw = query_rows(report_path, report)
     output.mkdir(parents=True, exist_ok=True)
     lines = [
         "# Held-out retrieval comparison",
@@ -28,8 +37,11 @@ def comparison(report_path: Path, output: Path) -> None:
             "learned projection, HTTP and startup are excluded."
         ),
         "",
-        "| Configuration | K | Recall | Precision | MRR | NDCG | MAP@K | Result coverage | Candidate recall | P95 ms |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        (
+            "| Configuration | K | Recall | Precision | MRR | NDCG | MAP@K | Result coverage | "
+            "Candidate recall | Mean candidates | P95 ms |"
+        ),
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in report["results"]:
         q = row["quality"]
@@ -37,7 +49,9 @@ def comparison(report_path: Path, output: Path) -> None:
         lines.append(
             f"| {row['name']} | {row['k']} | "
             + " | ".join(f"{v:.4f}" for v in values)
-            + f" | {row['candidate_recall']:.4f} | {row['performance']['p95_ms']:.3f} |"
+            + f" | {row['candidate_recall']:.4f} | "
+            + f"{sum(len(r['candidate_ids']) for r in raw[row['name']]) / len(raw[row['name']]):.1f} | "
+            + f"{row['performance']['p95_ms']:.3f} |"
         )
     lines += [
         "",
@@ -73,7 +87,6 @@ def comparison(report_path: Path, output: Path) -> None:
             f"{row['latency']['p95_ms']:.4f} | {row['performance']['artifact_bytes']} |"
         )
     (output / "comparison.md").write_text("\n".join(lines) + "\n")
-    raw = json.loads((report_path.parent / report["raw_queries"]).read_text())
     if 10 in report["config"]["ks"]:
         paired = []
         for left, right in [("tfidf", "tfidf+ranker"), ("bm25", "tfidf+ranker")]:
@@ -96,6 +109,7 @@ def comparison(report_path: Path, output: Path) -> None:
     target_k = 10 if 10 in report["config"]["ks"] else report["config"]["ks"][0]
     rows = [r for r in report["results"] if r["k"] == target_k]
     fig, axes = plt.subplots(1, 2, figsize=(13, 5), layout="constrained")
+    fig.suptitle("Candidate budgets differ by pipeline; paired in-process flat/HNSW benchmarks use 50 each")
     names = [r["name"] for r in rows]
     axes[0].barh(names, [r["quality"]["ndcg"] for r in rows])
     axes[0].set_xlabel(f"Held-out NDCG@{target_k}")
@@ -119,7 +133,7 @@ def comparison(report_path: Path, output: Path) -> None:
 
 def error_analysis(report_path: Path, output: Path) -> dict:
     report = completed(report_path)
-    rows = json.loads((report_path.parent / report["raw_queries"]).read_text())
+    rows = query_rows(report_path, report)
     ids = [r["query_id"] for r in rows["dense-flat"]]
     indexed = {name: {r["query_id"]: r for r in values} for name, values in rows.items()}
     if any(set(value) != set(ids) for value in indexed.values()):
@@ -131,6 +145,7 @@ def error_analysis(report_path: Path, output: Path) -> dict:
     for label, left, right in [
         ("lexical_vs_neural", "tfidf", "two-tower-flat"),
         ("pretrained_vs_trained", "dense-flat", "two-tower-flat"),
+        ("lexical_reranking", "tfidf", "tfidf+ranker"),
         ("dense_reranking", "dense-flat", "dense-flat+ranker"),
         ("neural_reranking", "two-tower-flat", "two-tower-flat+ranker"),
     ]:

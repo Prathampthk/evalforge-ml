@@ -1,0 +1,19 @@
+{
+  "feature_identity": "e691b1066431b5599b30fc44d5b1ea1f4342f61e6bfeb44788ce602733f9b57c",
+  "tower": "dim128",
+  "checkpoint_sha256": "7052f34fcb1f25c405afb304840edbd788f1276dba995e8602578a6c1ebad5a0",
+  "criterion": "highest validation NDCG@10; declared configuration order breaks ties",
+  "test_metrics_accessed": false,
+  "training_report_sha256": "96f1c0477b1dfc3f09c8f40928c7b3871cc1a320f1992b211061e0b13b558f54",
+  "validation_report_sha256": "8156468d6fb56a04173d9c82eca359da38d189c1b0c12a1e0165ccbc59648e06",
+  "validation_report_path": "/Users/prathampthk/Documents/Nerdy stuffs/Projects/RAG_Pipeline/evaluation/reports/phase2-validation-v1/report.json",
+  "ranker_sha256": "3704733538f6ecd4c34a1d76ce0bccaf3dc40fa05db3c6fa80ef20f06717dc21",
+  "hnsw": {
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 100
+  },
+  "candidate_pool": 50,
+  "ann_criterion": "maximum validation neighbor agreement@10 then lowest observed median lookup time",
+  "pool_criterion": "maximum validation dense+ranker NDCG@10 then smaller candidate pool"
+}

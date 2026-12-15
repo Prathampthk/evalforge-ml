@@ -1,0 +1,23 @@
+{
+  "baseline_tests": 169,
+  "final_tests": 184,
+  "new_tests": 15,
+  "skipped": 0,
+  "warnings": 3,
+  "python": "3.14.2",
+  "checks": {
+    "black": "pass:80 Python files",
+    "flake8": "pass",
+    "mypy": "pass:48 source files",
+    "bandit": "pass:0 findings",
+    "ranking_v2_regression_gate": "pass",
+    "pip_check": "pass: no broken requirements"
+  },
+  "remote_ci": "not executed; no push authorized for Phase 2",
+  "measured_runs": {
+    "training": "5d96a2592d4a99ebed1b",
+    "validation": "ec00d03bbc567d4c6835",
+    "test": "8d7d6dad8d55cfbc3e67",
+    "inference": "7db9eee32b96a67a5008"
+  }
+}
