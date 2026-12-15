@@ -66,3 +66,9 @@ Use standard plotting tools to generate comparison charts from saved reports. Qu
 ## Milestone status
 
 Audit and design recorded before implementation. Results and completed validation will be appended as work proceeds.
+
+- Recreated the isolated environment. Existing suite passed 169 tests with three dependency warnings.
+- Prepared real pinned MiniLM features. Excluded two development queries matching normalized official test text; resulting query counts are 646 train, 161 validation and 300 test.
+- Added configurable independent towers, multi-positive contrastive loss, explicit/in-batch negatives, AdamW, validation early stopping and hash-checked tensor checkpoints.
+- Added pairwise residual ranking, BM25, ranking-v3 AP/coverage, source-snapshotted commands and existing FAISS restore integration. Fifteen focused tests pass, including a complete synthetic-feature training/index/query/metric experiment and core Retriever compatibility.
+- Initial exploratory training is retained in ignored output. Final published runs will capture the final implementation and selection artifacts independently.

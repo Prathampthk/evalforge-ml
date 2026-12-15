@@ -1,0 +1,21 @@
+schema_version: 1
+features: artifacts/neural/scifact-features-v2
+seed: 42
+threads: 1
+device: cpu
+ks: [5, 10, 20]
+repeats: 3
+warmup: 1
+training:
+  - {name: base64, dimension: 64, hidden: [128], learning_rate: 0.001, batch_size: 32, negatives: 4}
+  - {name: dim128, dimension: 128, hidden: [128], learning_rate: 0.001, batch_size: 32, negatives: 4}
+  - {name: lr-small, dimension: 64, hidden: [128], learning_rate: 0.0003, batch_size: 32, negatives: 4}
+  - {name: batch64, dimension: 64, hidden: [128], learning_rate: 0.001, batch_size: 64, negatives: 4}
+  - {name: negatives8, dimension: 64, hidden: [128], learning_rate: 0.001, batch_size: 32, negatives: 8}
+hnsw_m: [8, 16]
+ef_construction: 100
+ef_search: [16, 64]
+candidate_pools: [20, 50]
+ranker_epochs: 20
+ranker_hidden: 64
+ranker_learning_rate: 0.001

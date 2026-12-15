@@ -55,6 +55,9 @@ def test_negatives_exclude_all_known_positives_and_inbatch_mask(feature_data):
     assert len(set(negatives)) == 4 and not set(negatives) & {"d0", "d1"}
     q, docs, mask = training_batch(data, ["q0", "q1"], 4, np.random.default_rng(42), {"q0": [], "q1": []})
     assert mask.any(axis=1).all() and docs.shape[0] == len(np.unique(docs, axis=0))
+    for column, vector in enumerate(docs):
+        if any(np.array_equal(vector, data.documents[data.doc_rows[d]]) for d in ("d0", "d1")):
+            assert mask[0, column]
     assert q.shape == (2, 16)
     with pytest.raises(ValueError):
         sample_negatives(data, "q0", 32, np.random.default_rng(42), [])
@@ -106,3 +109,23 @@ def test_configuration_rejects_invalid_combinations():
         NeuralConfig(training=[TrainSpec(name="x")], ks=[20], candidate_pools=[10])
     with pytest.raises(ValidationError):
         TrainSpec(name="bad", hidden=[0])
+
+
+def test_early_stopping_uses_validation(feature_data, tmp_path, monkeypatch):
+    import neural.training as training
+
+    monkeypatch.setattr(training, "quality", lambda *args, **kwargs: {"ndcg": 0.25})
+    result = train_towers(
+        feature_data,
+        TrainSpec(name="stop", hidden=[8], dimension=4, batch_size=2, negatives=2, epochs=10, patience=1),
+        tmp_path / "stop",
+    )
+    assert result["best_epoch"] == 1 and len(result["history"]) == 2
+
+
+def test_explicit_unavailable_cuda_rejected(monkeypatch):
+    from neural.training import seed_training
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(ValueError, match="CUDA"):
+        seed_training(42, 1, "cuda")

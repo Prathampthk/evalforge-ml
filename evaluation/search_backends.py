@@ -63,6 +63,20 @@ def encode(corpus: list[str], queries: list[str], cfg: ExperimentConfig, dense_m
 
 
 class SearchIndex:
+    @classmethod
+    def from_artifact(cls, vectors, ids: list[str], spec: RetrievalSpec, path: Path):
+        """Restore a caller-verified artifact without rebuilding or retraining the index."""
+        finite_vectors(vectors, len(ids))
+        if len(set(ids)) != len(ids):
+            raise ValueError("Duplicate index document IDs")
+        restored = cls.__new__(cls)
+        restored.vectors, restored.ids, restored.spec, restored.path = vectors, ids, spec, path
+        restored.index = faiss.read_index(str(path)) if spec.index != "sparse" else None
+        if restored.index is not None and (restored.index.d != vectors.shape[1] or restored.index.ntotal != len(ids)):
+            raise ValueError("Persisted index dimension/count mismatch")
+        restored.performance = {"loaded_from_artifact": True, "artifact_bytes": path.stat().st_size}
+        return restored
+
     def __init__(self, vectors, ids: list[str], spec: RetrievalSpec, seed: int, path: Path):
         finite_vectors(vectors, len(ids))
         if len(set(ids)) != len(ids):

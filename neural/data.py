@@ -63,6 +63,11 @@ class FeatureData:
             raise ValueError("Document/query feature dimension mismatch")
         if len(self.doc_rows) != len(self.document_ids) or len(self.query_rows) != len(self.query_ids):
             raise ValueError("Duplicate feature IDs")
+        if set(self.metadata["qrels"]) != set(self.query_ids):
+            raise ValueError("Feature queries and judgments differ")
+        for qid in self.query_ids:
+            if not self.positives(qid) or set(self.metadata["qrels"][qid]) - set(self.doc_rows):
+                raise ValueError("Prepared queries require a known positive and valid document references")
         splits = self.metadata["splits"]
         for name in ("train", "validation", "test"):
             if not splits[name] or set(splits[name]) - set(self.query_ids):

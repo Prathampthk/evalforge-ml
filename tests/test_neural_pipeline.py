@@ -1,0 +1,100 @@
+import numpy as np
+import pytest
+
+from neural.cli import train
+from neural.config import NeuralConfig, TrainSpec
+from neural.experiment import validate, evaluate
+from neural.lexical import BM25
+from neural.models import PairRanker
+from neural.retrieval import NeuralEncoder, export_embeddings, build_index, load_index
+from neural.training import train_towers, load_checkpoint, project
+from evaluation.experiment_config import RetrievalSpec
+
+
+def test_bm25_exact_term_evidence_and_oov():
+    index = BM25(["alpha alpha", "beta beta", "alpha beta"], ["a", "b", "c"])
+    assert index.retrieve("alpha", 1) == ["a"]
+    assert index.retrieve("unseen", 5) == []
+    assert index.retrieve("beta", 1) == ["b"]
+
+
+def test_residual_ranker_base_and_empty_rerank():
+    from neural.training import rerank
+
+    model = PairRanker(2, 4)
+    query = np.array([1, 0], dtype=np.float32)
+    documents = np.eye(2, dtype=np.float32)
+    assert np.allclose(rerank(model, query, documents), [1, 0])
+    assert rerank(model, query, documents[:0]).size == 0
+
+
+def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp_path):
+    config = NeuralConfig(
+        features=str(tmp_path / "features"),
+        training=[TrainSpec(name="tiny", dimension=4, hidden=[8], epochs=2, patience=1, batch_size=2, negatives=2)],
+        repeats=1,
+        warmup=0,
+        hnsw_m=[8],
+        ef_search=[32],
+        candidate_pools=[20],
+        ranker_epochs=1,
+        ranker_hidden=4,
+    )
+    run = tmp_path / "run"
+    trained = train(config, run)
+    assert trained["status"] == "COMPLETE"
+    selected = validate(config, run, tmp_path / "validation")
+    assert selected["test_metrics_accessed"] is False
+    result = evaluate(config, run, tmp_path / "evaluation")
+    assert result["status"] == "COMPLETE" and len(result["results"]) == 24
+    assert all(0 <= row["quality"]["ndcg"] <= 1 for row in result["results"])
+    assert result["ann"]["10"]["mean_neighbor_agreement"] == 1
+    checkpoint = run / "tiny/model.pt"
+    export_embeddings(feature_data, checkpoint, tmp_path / "embeddings")
+    build_index(
+        tmp_path / "embeddings",
+        tmp_path / "index",
+        RetrievalSpec(name="tiny", representation="dense", index="hnsw", k=5, fetch_k=5, hnsw_m=8, ef_search=64),
+    )
+    restored, metadata = load_index(tmp_path / "index", checkpoint)
+    model, _ = load_checkpoint(checkpoint, feature_data.identity)
+    query = project(model.query, feature_data.queries[8:9])[0]
+    assert len(restored.retrieve(query, "test")) == 5
+    assert metadata["feature_identity"] == feature_data.identity
+    with pytest.raises(ValueError, match="frozen"):
+        validate(config, run, tmp_path / "validation-again")
+
+
+def test_neural_encoder_works_with_core_retriever(feature_data, tmp_path):
+    from config import RetrieverConfig, VectorStoreConfig
+    from models import Chunk
+    from retriever import Retriever
+    from vector_store import VectorStore
+    from typing import Any, cast
+
+    spec = TrainSpec(name="tiny", dimension=4, hidden=[], epochs=1, batch_size=2, negatives=2)
+    train_towers(feature_data, spec, tmp_path / "trained")
+
+    class FrozenFixture:
+        identity = feature_data.metadata["encoder"]
+
+        def encode(self, texts):
+            return np.stack(
+                [
+                    (
+                        feature_data.documents[feature_data.doc_rows[t]]
+                        if t.startswith("d")
+                        else feature_data.queries[feature_data.query_rows[t]]
+                    )
+                    for t in texts
+                ]
+            )
+
+    encoder = NeuralEncoder(tmp_path / "trained/model.pt", feature_data.identity, base=FrozenFixture())
+    vectors = encoder.embed(feature_data.document_ids)
+    store = VectorStore(VectorStoreConfig(), encoder.dimension)
+    store.add([Chunk(id=d, document_id=d, content=d) for d in feature_data.document_ids], vectors)
+    retriever = Retriever(RetrieverConfig(use_mmr=False, similarity_threshold=0), cast(Any, encoder), store)
+    results = retriever.retrieve("q8", top_k=5)
+    assert len(results) == 5 and len({r.chunk.id for r in results}) == 5
+    assert encoder.embed([]).shape == (0, 4)
