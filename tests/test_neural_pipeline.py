@@ -3,7 +3,7 @@ import pytest
 
 from neural.cli import train
 from neural.config import NeuralConfig, TrainSpec
-from neural.experiment import validate, evaluate
+from neural.experiment import validate, evaluate, benchmark
 from neural.lexical import BM25
 from neural.models import PairRanker
 from neural.retrieval import NeuralEncoder, export_embeddings, build_index, load_index
@@ -28,7 +28,7 @@ def test_residual_ranker_base_and_empty_rerank():
     assert rerank(model, query, documents[:0]).size == 0
 
 
-def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp_path):
+def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp_path, monkeypatch):
     config = NeuralConfig(
         features=str(tmp_path / "features"),
         training=[TrainSpec(name="tiny", dimension=4, hidden=[8], epochs=2, patience=1, batch_size=2, negatives=2)],
@@ -49,6 +49,30 @@ def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp
     assert result["status"] == "COMPLETE" and len(result["results"]) == 24
     assert all(0 <= row["quality"]["ndcg"] <= 1 for row in result["results"])
     assert result["ann"]["10"]["mean_neighbor_agreement"] == 1
+    from neural.analysis import error_analysis
+
+    errors = error_analysis(tmp_path / "evaluation/report.json", tmp_path / "errors")
+    assert errors["approximate_search_misses"] == []
+
+    class FixtureEncoder:
+        identity = feature_data.metadata["encoder"]
+        native_runtime = []
+
+        def encode(self, texts):
+            mapping = {text: qid for qid, text in feature_data.metadata["query_texts"].items()}
+            return feature_data.query_features([mapping[t] for t in texts])
+
+    monkeypatch.setattr("serving.embedding.Encoder", FixtureEncoder)
+    timed = benchmark(config, run, tmp_path / "benchmark")
+    assert timed["status"] == "COMPLETE" and len(timed["results"]) == 3
+    for item in timed["results"]:
+        assert item["latency"]["calls"] == 2
+        assert item["latency"]["p99_ms"] >= item["latency"]["p50_ms"] >= 0
+        for trial in item["trials"]:
+            assert trial["total_ms"] == pytest.approx(
+                sum(trial[k] for k in ("embedding_ms", "projection_ms", "lookup_ms", "rerank_processing_ms"))
+            )
+    assert all(row["queries_per_second"] > 0 for row in timed["batch_inference"])
     checkpoint = run / "tiny/model.pt"
     export_embeddings(feature_data, checkpoint, tmp_path / "embeddings")
     build_index(

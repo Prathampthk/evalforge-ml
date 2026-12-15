@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 from evaluation.experiment import write_json
+from evaluation.retrieval_data import sha256
+from evaluation.statistics import paired_bootstrap
 
 
 def completed(path: Path) -> dict:
@@ -71,6 +73,21 @@ def comparison(report_path: Path, output: Path) -> None:
             f"{row['latency']['p95_ms']:.4f} | {row['performance']['artifact_bytes']} |"
         )
     (output / "comparison.md").write_text("\n".join(lines) + "\n")
+    raw = json.loads((report_path.parent / report["raw_queries"]).read_text())
+    if 10 in report["config"]["ks"]:
+        paired = []
+        for left, right in [("tfidf", "tfidf+ranker"), ("bm25", "tfidf+ranker")]:
+            a = {r["query_id"]: r["metrics"]["10"]["ndcg"] for r in raw[left]}
+            b = {r["query_id"]: r["metrics"]["10"]["ndcg"] for r in raw[right]}
+            paired.append(
+                {
+                    "left": left,
+                    "right": right,
+                    "metric": "ndcg@10",
+                    **paired_bootstrap(a, b, 2000, report["config"]["seed"]),
+                }
+            )
+        write_json(output / "paired-comparisons.json", {"report_sha256": sha256(report_path), "pairs": paired})
     import matplotlib
 
     matplotlib.use("Agg")
@@ -135,6 +152,15 @@ def error_analysis(report_path: Path, output: Path) -> dict:
     groups["approximate_search_misses"] = [row for row in report["ann"][str(k)]["per_query"] if row["missed_exact_ids"]]
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / "errors.json", {"experiment_id": report["experiment_id"], "k": k, "groups": groups})
+    texts = {}
+    features = Path(report["config"]["features"])
+    if (features / "features.json").exists():
+        from neural.data import load_features
+
+        data = load_features(features)
+        if data.identity != report["features"]:
+            raise ValueError("Error-analysis feature cache differs from the measured run")
+        texts = data.metadata["query_texts"]
     lines = [
         "# Per-query error analysis",
         "",
@@ -146,6 +172,9 @@ def error_analysis(report_path: Path, output: Path) -> dict:
     for name, entries in groups.items():
         lines.extend([f"## {name}", "", f"Observed queries: {len(entries)}.", ""])
         for example in entries[:3]:
+            qid = example if isinstance(example, str) else example["query_id"]
+            if qid in texts:
+                lines.append("- Query `" + qid + "` — " + texts[qid][:180])
             lines.append("- `" + json.dumps(example, sort_keys=True) + "`")
         lines.append("")
     lines += [
@@ -159,6 +188,13 @@ def error_analysis(report_path: Path, output: Path) -> dict:
             "differences, while qrels define relevance. Incomplete labels can mark useful unjudged "
             "results as irrelevant. The machine-readable report retains every affected query ID and "
             "representative ranked IDs."
+        ),
+    ]
+    lines += [
+        "",
+        (
+            "Query examples originate from BEIR SciFact. Original claims/annotations are CC-BY-4.0; "
+            "see docs/DATASETS.md for attribution and distribution terms."
         ),
     ]
     (output / "errors.md").write_text("\n".join(lines) + "\n")

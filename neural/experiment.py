@@ -31,6 +31,10 @@ def phase_provenance() -> dict:
     return result
 
 
+def timing_summary(samples: list[float], scope: str) -> dict:
+    return {**latency_summary(samples), "scope": scope}
+
+
 def start_report(config, data, output: Path, stage: str) -> dict:
     if output.exists():
         raise ValueError("Choose a new experiment output directory")
@@ -104,6 +108,7 @@ def make_index(
     m: int = 16,
     ef: int = 32,
     construction: int = 100,
+    seed: int = 42,
 ):
     spec = RetrievalSpec(
         name=path.stem,
@@ -115,7 +120,7 @@ def make_index(
         ef_search=ef,
         ef_construction=construction,
     )
-    index = SearchIndex(vectors, ids, spec, 42, path)
+    index = SearchIndex(vectors, ids, spec, seed, path)
     # Exercise the same artifact restoration used by the standalone query command.
     restored = SearchIndex.from_artifact(vectors, ids, spec, index.path)
     restored.performance = index.performance
@@ -131,7 +136,7 @@ def validate(config, run: Path, output: Path) -> dict:
         qids = data.metadata["splits"]["validation"]
         docs = project(model.document, data.documents, config.device)
         queries = project(model.query, data.query_features(qids), config.device)
-        exact = make_index(docs, data.document_ids, output / "indexes/exact.faiss", 20)
+        exact = make_index(docs, data.document_ids, output / "indexes/exact.faiss", 20, seed=config.seed)
         reference = [exact.retrieve(q, report["experiment_id"]) for q in queries]
         report["hnsw"] = []
         for m in config.hnsw_m:
@@ -145,6 +150,7 @@ def validate(config, run: Path, output: Path) -> dict:
                     m,
                     ef,
                     config.ef_construction,
+                    seed=config.seed,
                 )
                 times, agreements, scores = [], [], []
                 for qid, vector, ref in zip(qids, queries, reference):
@@ -231,8 +237,10 @@ def evaluation_indexes(config, data, model, output: Path, qids: list[str], deplo
     bm25 = BM25(texts, data.document_ids)
     projected_docs = project(model.document, data.documents, config.device)
     projected_queries = project(model.query, data.query_features(qids), config.device)
-    dense = make_index(data.documents, data.document_ids, output / "indexes/dense-flat.faiss", count)
-    neural = make_index(projected_docs, data.document_ids, output / "indexes/two-tower-flat.faiss", count)
+    dense = make_index(data.documents, data.document_ids, output / "indexes/dense-flat.faiss", count, seed=config.seed)
+    neural = make_index(
+        projected_docs, data.document_ids, output / "indexes/two-tower-flat.faiss", count, seed=config.seed
+    )
     ann = deployment["hnsw"]
     approximate = make_index(
         projected_docs,
@@ -243,8 +251,11 @@ def evaluation_indexes(config, data, model, output: Path, qids: list[str], deplo
         ann["m"],
         ann["ef_search"],
         ann["ef_construction"],
+        seed=config.seed,
     )
-    lexical = make_index(lexical_docs, data.document_ids, output / "indexes/tfidf.faiss", count, "sparse")
+    lexical = make_index(
+        lexical_docs, data.document_ids, output / "indexes/tfidf.faiss", count, "sparse", seed=config.seed
+    )
     return (
         {"dense-flat": dense, "two-tower-flat": neural, "two-tower-hnsw": approximate, "tfidf": lexical},
         {
@@ -347,7 +358,7 @@ def evaluate(config, run: Path, output: Path) -> dict:
                         "query_count": len(valid),
                         "quality": {metric: float(np.mean([row[metric] for row in valid])) for metric in valid[0]},
                         "candidate_recall": float(np.mean([r["candidate_recall"] for r in rows])),
-                        "performance": latency_summary(timings),
+                        "performance": timing_summary(timings, report["timing_scope"]),
                         "index": indexes[base].performance if base in indexes else {"kind": "corpus-fitted-bm25"},
                     }
                 )
@@ -409,7 +420,9 @@ def benchmark(config, run: Path, output: Path) -> dict:
         if encoder.identity != data.metadata["encoder"]:
             raise ValueError("Inference encoder differs from training features")
         docs = project(model.document, data.documents, config.device)
-        flat = make_index(docs, data.document_ids, output / "indexes/flat.faiss", deployment["candidate_pool"])
+        flat = make_index(
+            docs, data.document_ids, output / "indexes/flat.faiss", deployment["candidate_pool"], seed=config.seed
+        )
         ann = deployment["hnsw"]
         hnsw = make_index(
             docs,
@@ -420,6 +433,7 @@ def benchmark(config, run: Path, output: Path) -> dict:
             ann["m"],
             ann["ef_search"],
             ann["ef_construction"],
+            seed=config.seed,
         )
         report.update(
             selection=deployment,
@@ -468,9 +482,9 @@ def benchmark(config, run: Path, output: Path) -> dict:
             report["results"].append(
                 {
                     "name": name,
-                    "latency": latency_summary([t["total_ms"] for t in trials]),
+                    "latency": timing_summary([t["total_ms"] for t in trials], report["scope"]),
                     "stages": {
-                        key: latency_summary([t[key] for t in trials])
+                        key: timing_summary([t[key] for t in trials], "serial per-query stage " + key)
                         for key in ("embedding_ms", "projection_ms", "lookup_ms", "rerank_processing_ms")
                     },
                     "trials": trials,
@@ -500,7 +514,9 @@ def benchmark(config, run: Path, output: Path) -> dict:
                 {
                     "batch_size": batch_size,
                     "workload_queries": len(ids),
-                    "batch_latency": latency_summary(times),
+                    "batch_latency": timing_summary(
+                        times, "whole workload latency; each timing call encodes all selected queries"
+                    ),
                     "workload_ms_trials": times,
                     "queries_per_second": len(ids) * len(times) * 1000 / sum(times),
                     "scope": (

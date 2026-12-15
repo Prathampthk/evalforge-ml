@@ -1,6 +1,7 @@
 """Validation-selected supervised training and integrity-checked state dictionaries."""
 
 import json
+import logging
 import os
 from pathlib import Path
 import random
@@ -17,6 +18,8 @@ from neural.config import TrainSpec
 from neural.data import FeatureData, sample_negatives
 from neural.metrics import score_ranking
 from neural.models import PairRanker, TwoTower, contrastive_loss
+
+logger = logging.getLogger("evalforge.neural")
 
 
 def seed_training(seed: int, threads: int, device: str) -> None:
@@ -165,6 +168,14 @@ def train_towers(
             project(model.query, data.query_features(val_ids), device),
         )
         history.append({"epoch": epoch, "train_loss": train_loss, "validation_loss": val_loss, "validation": metrics})
+        logger.info(
+            "train.epoch configuration=%s epoch=%s train_loss=%.6f validation_loss=%.6f ndcg10=%.6f",
+            spec.name,
+            epoch,
+            train_loss,
+            val_loss,
+            metrics["ndcg"],
+        )
         if metrics["ndcg"] > best:
             best, stale, best_epoch = metrics["ndcg"], 0, epoch
             save_checkpoint(output / "model.pt", model, {**metadata, "best_epoch": epoch})

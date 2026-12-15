@@ -11,6 +11,8 @@ from neural.config import load_config
 from neural.data import load_features, prepare_features
 from neural.retrieval import NeuralEncoder, build_index, export_embeddings, load_index
 from neural.training import train_ranker, train_towers
+from config import TelemetryConfig
+from telemetry import configure_observability
 
 
 def train(config, output: Path) -> dict:
@@ -58,6 +60,7 @@ def train(config, output: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--trace-exporter", choices=["none", "console", "otlp"], default="none")
     commands = parser.add_subparsers(dest="command", required=True)
     prepare = commands.add_parser("prepare")
     prepare.add_argument("--train-manifest", type=Path, required=True)
@@ -90,6 +93,13 @@ def main() -> None:
         command.add_argument("--report", type=Path, required=True)
         command.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    configure_observability(
+        TelemetryConfig(
+            telemetry_enabled=args.trace_exporter != "none",
+            telemetry_exporter=args.trace_exporter,
+            metrics_enabled=False,
+        )
+    )
     if args.command == "prepare":
         data = prepare_features(args.train_manifest, args.test_manifest, args.output, args.seed)
         print(json.dumps({"feature_identity": data.identity, "splits": data.metadata["splits"]}, indent=2))
