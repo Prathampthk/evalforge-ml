@@ -14,4 +14,4 @@ Reimplementing FAISS wrappers would duplicate validation and tie behavior. Exten
 
 ## Validation
 
-Synthetic-feature smoke tests run actual PyTorch gradients, training, checkpoint restore, FAISS flat/HNSW and ranking metrics without network access. The separate real SciFact experiment measures all documents and official test queries after development-only selection. Tests verify explicit CUDA rejection when unavailable, duplicate-positive masking and early stopping. Current new-test milestone records 15 passing cases.
+Synthetic-feature smoke tests run actual PyTorch gradients, training, checkpoint restore, FAISS flat/HNSW and ranking metrics without network access. The separate real SciFact experiment measures all documents and official test queries after development-only selection. Tests verify explicit CUDA rejection when unavailable, duplicate-positive masking and early stopping. The initial new-test milestone recorded 15 passing cases. The pre-merge review expands this to 26 offline training/pipeline cases and explicitly wires them into CI; see `../phase-2-review.md` for current check outcomes and the dependency blocker.

@@ -1,0 +1,76 @@
+{
+  "reviewed_base": "c108867",
+  "fix_commit": "80d3793",
+  "main": "e707e9442aac20f5f279853fa7106ffebd720947",
+  "review_date_local": "2026-12-15 America/Chicago",
+  "recorded_at_utc": "2026-12-16T01:30:02.830055+00:00",
+  "recommendation": "NO-GO",
+  "checks": {
+    "pytest": {
+      "passed": 195,
+      "skipped": 0,
+      "warnings": 3,
+      "seconds": 9.18
+    },
+    "offline_learned_smoke": {
+      "passed": 26,
+      "seconds": 3.15
+    },
+    "black": {
+      "status": "PASS",
+      "python_files": 81,
+      "notebook": "SKIPPED: Jupyter formatting extras unavailable"
+    },
+    "flake8": "PASS",
+    "mypy": "PASS:48 source files",
+    "bandit": "PASS:0 findings,0 errors",
+    "pip_check": "PASS",
+    "ranking_v2_gate": "PASS",
+    "offline_fixture_gate": "PASS:3 annotation-derived fixtures, not measured model quality",
+    "yaml_parse": "PASS: syntax only; remote workflow semantics unverified",
+    "installed_dependency_audit": {
+      "exit_code": 1,
+      "advisory_records": 63,
+      "distinct_package_advisory_pairs": 52,
+      "affected_packages": [
+        "filelock",
+        "langchain",
+        "langchain-core",
+        "langchain-openai",
+        "langchain-text-splitters",
+        "pip",
+        "ragas"
+      ],
+      "skipped_packages": []
+    },
+    "resolved_runtime_dependency_audit": {
+      "exit_code": 1,
+      "advisory_records": 13,
+      "distinct_package_advisory_pairs": 7,
+      "affected_packages": [
+        "ragas",
+        "langchain",
+        "langchain-core",
+        "langchain-openai",
+        "langchain-text-splitters"
+      ],
+      "skipped_packages": []
+    },
+    "docker": "NOT RUN: daemon unavailable",
+    "remote_ci": "UNVERIFIED: no remote operations in review",
+    "independent_evidence": "PASS:25 frozen file hashes and 7200 independent query/cutoff rows"
+  },
+  "cache_audit": {
+    "feature_identity": "e691b1066431b5599b30fc44d5b1ea1f4342f61e6bfeb44788ce602733f9b57c",
+    "cached_qrels_match_original": true,
+    "cached_query_texts_match_original": true,
+    "normalized_unique_text_counts": {
+      "train": 644,
+      "validation": 161,
+      "test": 300
+    },
+    "normalized_duplicate_corpus_text_extra_rows": 0
+  },
+  "security_note": "Scanner findings are not independently confirmed reachable exploits. Duplicate database records are retained. No findings suppressed.",
+  "remote_mutations": false
+}

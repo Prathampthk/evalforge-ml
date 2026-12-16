@@ -32,7 +32,7 @@ The preparer downloads only [BEIR's SciFact archive](https://public.ukp.informat
 
 Archive SHA-256: `536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165`.
 
-Data licenses differ from this repository's MIT code license. The [original AllenAI SciFact license](https://github.com/allenai/scifact/blob/master/LICENSE.md) identifies claims/evidence annotations as **CC BY 4.0**, and corpus abstracts (from S2ORC) as **ODC-By 1.0**. The [BEIR Hugging Face card](https://huggingface.co/datasets/BeIR/scifact/blob/main/README.md) advertises **CC BY-SA 4.0** for its distribution/card. Manifests preserve this distinction and source links. Downloads stay in ignored `data/`; this repository publishes experiment measurements and IDs, not copied SciFact text or model weights. Preserve original attribution and applicable terms when redistributing data.
+Data licenses differ from this repository's MIT code license. The [original AllenAI SciFact license](https://github.com/allenai/scifact/blob/master/LICENSE.md) identifies claims/evidence annotations as **CC BY 4.0**, and corpus abstracts (from S2ORC) as **ODC-By 1.0**. The [BEIR Hugging Face card](https://huggingface.co/datasets/BeIR/scifact/blob/main/README.md) advertises **CC BY-SA 4.0** for its distribution/card. Manifests preserve this distinction and source links. Downloads stay in ignored `data/`; this repository publishes experiment measurements and IDs, plus limited attributed query excerpts in Phase 2 error reports. It does not publish the full SciFact corpus or model weights. Preserve original attribution and applicable terms when redistributing data.
 
 ## Preprocessing and split discipline
 

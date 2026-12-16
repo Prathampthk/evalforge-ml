@@ -108,7 +108,9 @@ flowchart TD
   Select --> Frozen[Hash-frozen selection artifact]
   Frozen --> Test[Matched K=5,10,20 evaluation]
   Test --> Evidence[Raw rankings, MAP, coverage and paired comparisons]
-  Features --> Index[Existing flat or HNSW SearchIndex]
+  Features --> DocTower[Selected document projection]
+  Frozen --> DocTower
+  DocTower --> Index[Existing flat or HNSW SearchIndex]
   Query[New query text] --> Encoder[MiniLM plus trained query tower]
   Encoder --> Index
   Index --> Candidates[Candidate IDs]
