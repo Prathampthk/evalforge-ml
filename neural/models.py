@@ -1,5 +1,7 @@
 """Independent projection towers and a residual pairwise ranking network."""
 
+import math
+
 import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
@@ -36,7 +38,12 @@ class TwoTower(nn.Module):
 def contrastive_loss(scores: Tensor, positives: Tensor, temperature: float) -> Tensor:
     if scores.ndim != 2 or positives.shape != scores.shape or positives.dtype != torch.bool:
         raise ValueError("Positive mask must be boolean and match the score matrix")
-    if temperature <= 0 or not torch.isfinite(scores).all() or not positives.any(dim=1).all():
+    if (
+        not math.isfinite(temperature)
+        or temperature <= 0
+        or not torch.isfinite(scores).all()
+        or not positives.any(dim=1).all()
+    ):
         raise ValueError("Finite scores, positive temperature and a positive for every query required")
     logits = scores / temperature
     return (torch.logsumexp(logits, dim=1) - torch.logsumexp(logits.masked_fill(~positives, -torch.inf), dim=1)).mean()

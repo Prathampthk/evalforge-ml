@@ -19,9 +19,10 @@ def test_tower_independent_parameters_normalization_and_gradients():
     assert result.shape == (5, 5)
     assert torch.allclose(model.query(features).norm(dim=1), torch.ones(5), atol=1e-6)
     assert model.query.network[0].weight is not model.document.network[0].weight
-    result.sum().backward()
-    assert model.query.network[0].weight.grad is not None
-    assert model.document.network[0].weight.grad is not None
+    contrastive_loss(result, torch.eye(5, dtype=torch.bool), 0.1).backward()
+    for tower in (model.query, model.document):
+        gradient = tower.network[0].weight.grad
+        assert gradient is not None and torch.isfinite(gradient).all() and gradient.norm() > 0
     assert TwoTower(8, 3, [], normalize=False).query(features).shape == (5, 3)
 
 
@@ -129,3 +130,58 @@ def test_explicit_unavailable_cuda_rejected(monkeypatch):
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     with pytest.raises(ValueError, match="CUDA"):
         seed_training(42, 1, "cuda")
+
+
+@pytest.mark.parametrize("case", ["duplicate_split", "text_overlap", "negative_grade", "boolean_grade"])
+def test_feature_metadata_rejects_invalid_split_and_judgments(feature_data, case):
+    from copy import deepcopy
+    from neural.data import FeatureData
+
+    metadata = deepcopy(feature_data.metadata)
+    if case == "duplicate_split":
+        metadata["splits"]["train"].append("q0")
+    elif case == "text_overlap":
+        metadata["query_texts"]["q8"] = "  WORD0  "
+    else:
+        metadata["qrels"]["q0"]["d0"] = -1 if case == "negative_grade" else True
+    with pytest.raises(ValueError):
+        FeatureData(metadata, feature_data.documents, feature_data.queries)
+
+
+@pytest.mark.parametrize("temperature", [float("nan"), float("inf")])
+def test_contrastive_loss_rejects_nonfinite_temperature(temperature):
+    with pytest.raises(ValueError):
+        contrastive_loss(torch.zeros(2, 2), torch.eye(2, dtype=torch.bool), temperature)
+
+
+def test_checkpoint_rejects_nonfinite_weights_with_valid_checksum(feature_data, tmp_path):
+    model = PairRanker(16)
+    with torch.no_grad():
+        next(model.parameters()).fill_(float("nan"))
+    path = tmp_path / "nonfinite.pt"
+    save_checkpoint(
+        path, model, {"kind": "pair-ranker", "input_dim": 16, "hidden": 64, "feature_identity": feature_data.identity}
+    )
+    with pytest.raises(ValueError, match="finite"):
+        load_checkpoint(path, feature_data.identity)
+
+
+def test_training_does_not_read_test_queries_or_judgments(feature_data, tmp_path, monkeypatch):
+    from neural.training import train_ranker
+
+    original_features, original_positives = feature_data.query_features, feature_data.positives
+    held_out = set(feature_data.metadata["splits"]["test"])
+
+    def development_features(ids):
+        assert not held_out.intersection(ids)
+        return original_features(ids)
+
+    def development_positives(qid):
+        assert qid not in held_out
+        return original_positives(qid)
+
+    monkeypatch.setattr(feature_data, "query_features", development_features)
+    monkeypatch.setattr(feature_data, "positives", development_positives)
+    spec = TrainSpec(name="tiny", dimension=4, hidden=[8], epochs=1, batch_size=2, negatives=2)
+    train_towers(feature_data, spec, tmp_path / "tower")
+    train_ranker(feature_data, tmp_path / "ranker", epochs=1, hidden=4, learning_rate=0.001, pool=20)

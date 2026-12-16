@@ -66,17 +66,29 @@ class FeatureData:
         if set(self.metadata["qrels"]) != set(self.query_ids):
             raise ValueError("Feature queries and judgments differ")
         for qid in self.query_ids:
+            if any(type(g) is not int or not 0 <= g <= 30 for g in self.metadata["qrels"][qid].values()):
+                raise ValueError("Feature relevance grades must be integers in [0, 30]")
             if not self.positives(qid) or set(self.metadata["qrels"][qid]) - set(self.doc_rows):
                 raise ValueError("Prepared queries require a known positive and valid document references")
         splits = self.metadata["splits"]
         for name in ("train", "validation", "test"):
-            if not splits[name] or set(splits[name]) - set(self.query_ids):
+            if (
+                not splits[name]
+                or len(splits[name]) != len(set(splits[name]))
+                or set(splits[name]) - set(self.query_ids)
+            ):
                 raise ValueError("Invalid or empty feature split")
         if any(
             set(splits[a]) & set(splits[b])
             for a, b in [("train", "validation"), ("train", "test"), ("validation", "test")]
         ):
             raise ValueError("Feature splits overlap")
+        texts = self.metadata["query_texts"]
+        if set(texts) != set(self.query_ids) or any(not isinstance(t, str) or not t.strip() for t in texts.values()):
+            raise ValueError("Feature query texts must match query IDs and be nonempty strings")
+        groups = {name: {query_group(texts[q]) for q in splits[name]} for name in ("train", "validation", "test")}
+        if any(groups[a] & groups[b] for a, b in [("train", "validation"), ("train", "test"), ("validation", "test")]):
+            raise ValueError("Feature split query texts overlap")
 
     @property
     def identity(self) -> str:

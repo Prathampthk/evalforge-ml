@@ -227,7 +227,10 @@ def evaluation_indexes(config, data, model, output: Path, qids: list[str], deplo
     if not any(texts):
         from evaluation.retrieval_data import load_dataset
 
-        corpus = load_dataset(Path(data.metadata["corpus_manifest"])).corpus
+        dataset = load_dataset(Path(data.metadata["corpus_manifest"]))
+        if dataset.identity() != data.metadata["dataset"]["development"]:
+            raise ValueError("Lexical corpus dataset differs from frozen feature provenance")
+        corpus = dataset.corpus
         texts = [corpus[d] for d in data.document_ids]
     started = time.perf_counter()
     vectorizer = TfidfVectorizer(ngram_range=(1, 2), dtype=np.float32)
@@ -358,7 +361,15 @@ def evaluate(config, run: Path, output: Path) -> dict:
                         "query_count": len(valid),
                         "quality": {metric: float(np.mean([row[metric] for row in valid])) for metric in valid[0]},
                         "candidate_recall": float(np.mean([r["candidate_recall"] for r in rows])),
-                        "performance": timing_summary(timings, report["timing_scope"]),
+                        "performance": timing_summary(
+                            timings,
+                            (
+                                "warm BM25 query vectorization and scoring; "
+                                "excludes transformer encoding, HTTP and startup"
+                                if base == "bm25"
+                                else report["timing_scope"]
+                            ),
+                        ),
                         "index": indexes[base].performance if base in indexes else {"kind": "corpus-fitted-bm25"},
                     }
                 )
@@ -419,6 +430,8 @@ def benchmark(config, run: Path, output: Path) -> dict:
         encoder = Encoder()
         if encoder.identity != data.metadata["encoder"]:
             raise ValueError("Inference encoder differs from training features")
+        # The shared CPU encoder initializes torch with one thread; honor this run's setting.
+        seed_training(config.seed, config.threads, config.device)
         docs = project(model.document, data.documents, config.device)
         flat = make_index(
             docs, data.document_ids, output / "indexes/flat.faiss", deployment["candidate_pool"], seed=config.seed

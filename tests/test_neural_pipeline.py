@@ -30,6 +30,7 @@ def test_residual_ranker_base_and_empty_rerank():
 
 def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp_path, monkeypatch):
     config = NeuralConfig(
+        threads=2,
         features=str(tmp_path / "features"),
         training=[TrainSpec(name="tiny", dimension=4, hidden=[8], epochs=2, patience=1, batch_size=2, negatives=2)],
         repeats=1,
@@ -49,6 +50,7 @@ def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp
     assert result["status"] == "COMPLETE" and len(result["results"]) == 24
     assert all(0 <= row["quality"]["ndcg"] <= 1 for row in result["results"])
     assert result["ann"]["10"]["mean_neighbor_agreement"] == 1
+    assert all("query vectorization" in r["performance"]["scope"] for r in result["results"] if r["name"] == "bm25")
     from neural.analysis import error_analysis
 
     errors = error_analysis(tmp_path / "evaluation/report.json", tmp_path / "errors")
@@ -64,12 +66,20 @@ def test_end_to_end_training_index_query_metrics_and_selection(feature_data, tmp
         identity = feature_data.metadata["encoder"]
         native_runtime = []
 
+        def __init__(self):
+            import torch
+
+            torch.set_num_threads(1)
+
         def encode(self, texts):
             mapping = {text: qid for qid, text in feature_data.metadata["query_texts"].items()}
             return feature_data.query_features([mapping[t] for t in texts])
 
     monkeypatch.setattr("serving.embedding.Encoder", FixtureEncoder)
     timed = benchmark(config, run, tmp_path / "benchmark")
+    import torch
+
+    assert torch.get_num_threads() == config.threads
     assert timed["status"] == "COMPLETE" and len(timed["results"]) == 3
     for item in timed["results"]:
         assert item["latency"]["calls"] == 2
@@ -128,3 +138,32 @@ def test_neural_encoder_works_with_core_retriever(feature_data, tmp_path):
     results = retriever.retrieve("q8", top_k=5)
     assert len(results) == 5 and len({r.chunk.id for r in results}) == 5
     assert encoder.embed([]).shape == (0, 4)
+
+
+def test_lexical_evaluation_rejects_changed_dataset(feature_data, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from neural.experiment import evaluation_indexes
+
+    feature_data.metadata.pop("document_texts")
+    feature_data.metadata["corpus_manifest"] = "changed.manifest.json"
+    feature_data.metadata["dataset"] = {"development": {"corpus_hash": "original"}}
+    monkeypatch.setattr(
+        "evaluation.retrieval_data.load_dataset", lambda _: SimpleNamespace(identity=lambda: {"corpus_hash": "changed"})
+    )
+    with pytest.raises(ValueError, match="provenance"):
+        evaluation_indexes(SimpleNamespace(ks=[5]), feature_data, None, tmp_path, ["q8"], {"candidate_pool": 20})
+
+
+@pytest.mark.parametrize("kind", ["wrong_metric", "wrong_family"])
+def test_persisted_index_rejects_incompatible_faiss_artifact(tmp_path, kind):
+    import faiss
+    from evaluation.search_backends import SearchIndex
+
+    vectors = np.eye(4, dtype=np.float32)
+    index = faiss.IndexFlatL2(4) if kind == "wrong_metric" else faiss.IndexHNSWFlat(4, 8, faiss.METRIC_INNER_PRODUCT)
+    index.add(vectors)
+    path = tmp_path / "incompatible.faiss"
+    faiss.write_index(index, str(path))
+    spec = RetrievalSpec(name="flat", representation="dense", index="flat", k=2, fetch_k=2)
+    with pytest.raises(ValueError, match="kind/metric"):
+        SearchIndex.from_artifact(vectors, ["a", "b", "c", "d"], spec, path)

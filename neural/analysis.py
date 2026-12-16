@@ -33,8 +33,9 @@ def comparison(report_path: Path, output: Path) -> None:
         f"Experiment `{report['experiment_id']}`.",
         "",
         (
-            "Latency covers warm pre-encoded candidate search and optional reranking. Text encoding, "
-            "learned projection, HTTP and startup are excluded."
+            "Latency covers warm candidate search and optional reranking. TF-IDF/dense queries are pre-encoded; "
+            "BM25 includes query vectorization. Transformer encoding, learned projection, HTTP "
+            "and startup are excluded."
         ),
         "",
         (
@@ -115,7 +116,7 @@ def comparison(report_path: Path, output: Path) -> None:
     axes[0].set_xlabel(f"Held-out NDCG@{target_k}")
     axes[0].set_xlim(0, 1)
     axes[1].barh(names, [r["performance"]["p95_ms"] for r in rows])
-    axes[1].set_xlabel("Warm pre-encoded candidate/rerank P95 (ms)")
+    axes[1].set_xlabel("Warm candidate/rerank P95 (ms); BM25 includes vectorization")
     fig.savefig(output / "quality-latency.png", dpi=160)
     plt.close(fig)
     chosen = next(r for r in report["training"]["training"] if r["config"]["name"] == report["selection"]["tower"])

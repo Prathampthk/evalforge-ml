@@ -130,6 +130,8 @@ def load_checkpoint(path: Path, feature_identity: str, device: str = "cpu") -> t
     else:
         raise ValueError("Unknown checkpoint kind")
     model.load_state_dict(payload["state_dict"], strict=True)
+    if any(not torch.isfinite(parameter).all() for parameter in model.parameters()):
+        raise ValueError("Checkpoint parameters must be finite")
     model.to(device).eval()
     return model, meta
 

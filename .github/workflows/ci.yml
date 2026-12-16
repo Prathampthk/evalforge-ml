@@ -59,18 +59,28 @@ jobs:
         -o reports/security/bandit.json
       artifact_path: reports/security/bandit.json
 
+  learned-retrieval-smoke:
+    uses: ./.github/workflows/_python-check.yml
+    with:
+      check_name: learned-retrieval-smoke
+      install_command: python -m pip install -r requirements-training.txt
+      command: >
+        mkdir -p reports/neural &&
+        HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1
+        pytest tests/test_neural_training.py tests/test_neural_pipeline.py
+        --junitxml=reports/neural/junit.xml
+      artifact_path: reports/neural/junit.xml
+
   dependency-scan:
     uses: ./.github/workflows/_python-check.yml
     with:
-      check_name: safety
-      install_command: python -m pip install "safety>=3.0.0"
+      check_name: pip-audit
+      install_command: python -m pip install "pip-audit>=2.7,<3"
       command: >
         mkdir -p reports/security &&
-        safety check
-        --file requirements.txt
-        --output json
-        > reports/security/safety.json
-      artifact_path: reports/security/safety.json
+        pip-audit -r requirements.txt --format json
+        --output reports/security/dependencies.json
+      artifact_path: reports/security/dependencies.json
 
   retrieval-regression:
     uses: ./.github/workflows/_python-check.yml

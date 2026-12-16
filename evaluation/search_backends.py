@@ -74,6 +74,14 @@ class SearchIndex:
         restored.index = faiss.read_index(str(path)) if spec.index != "sparse" else None
         if restored.index is not None and (restored.index.d != vectors.shape[1] or restored.index.ntotal != len(ids)):
             raise ValueError("Persisted index dimension/count mismatch")
+        families = {"flat": faiss.IndexFlatIP, "hnsw": faiss.IndexHNSWFlat, "ivf": faiss.IndexIVFFlat}
+        kind_matches = restored.index is None or isinstance(restored.index, families[spec.index])
+        if restored.index is not None and (
+            not kind_matches
+            or restored.index.metric_type != faiss.METRIC_INNER_PRODUCT
+            or not restored.index.is_trained
+        ):
+            raise ValueError("Persisted index kind/metric mismatch")
         restored.performance = {"loaded_from_artifact": True, "artifact_bytes": path.stat().st_size}
         return restored
 
