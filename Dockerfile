@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /build/requirements.txt
+COPY constraints /build/constraints
 RUN python -m venv $VIRTUAL_ENV && \
     pip install --upgrade pip setuptools wheel && \
     pip install --no-cache-dir -r /build/requirements.txt

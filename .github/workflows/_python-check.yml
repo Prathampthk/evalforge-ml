@@ -48,6 +48,9 @@ jobs:
             requirements.txt
             requirements-experiments.txt
             requirements-training.txt
+            requirements-ragas.txt
+            requirements-serving.txt
+            constraints/security.txt
             requirements-dev.txt
             pyproject.toml
             .flake8

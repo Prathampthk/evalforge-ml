@@ -1,4 +1,5 @@
 # Retrieval-only container; LLM/RAGAS packages are intentionally not part of this runtime.
+-c constraints/security.txt
 faiss-cpu>=1.7.4
 numpy>=1.24
 pydantic>=2.5
