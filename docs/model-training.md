@@ -116,3 +116,5 @@ See `phase-2-results.md` for actual observations, `error-analysis.md` for paired
 
 
 The quality runner times one candidate-search profile per pipeline and scores prefixes at K=5/10/20. Those repeated cutoff rows share timing samples. BM25 query vectorization is inside its timed call; TF-IDF/dense query vectors are pre-encoded. The original frozen bundle omitted this distinction in its scope labels; see the pre-merge review erratum. Most first-stage profiles request 50 candidates; standalone BM25 and learned HNSW quality profiles request 20. Candidate counts appear in the comparison table. The separate actual-text flat/HNSW benchmark requests 50 candidates from both, providing matched search budgets. `--trace-exporter console` or `otlp` before the subcommand enables stage tracing; the default is disabled.
+
+Dependency security remediation removes the unrelated judge stack from core/training requirements. Preparation/training/evaluation commands are unchanged. [Patched optional judge setup, exact platform version snapshots and compatibility evidence](phase-2-security-review.md) are separate; original benchmark files and trained checkpoints remain unchanged.

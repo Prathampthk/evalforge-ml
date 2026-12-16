@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "fixed checkpoints and split; cached-feature rescoring, no training or test-driven selection",
+  "compared_pipeline_cutoff_rows": 24,
+  "compared_quality_values": 168,
+  "maximum_absolute_quality_difference": 0.0,
+  "candidate_recall_identical": true,
+  "ann_per_query_records_identical": true,
+  "original_report_sha256": "f68c1367db4e34cf076fed1e14e618e554791b41dc01b9341d0efec3dc1571bf",
+  "new_report_sha256": "40d0ce1b9aa297336ef860a4f84f47c9492ea3f4ea4b1ff10c219de02f1eb2cc",
+  "historical_artifact_diffs": false,
+  "new_timing_values": "not used as performance claims"
+}

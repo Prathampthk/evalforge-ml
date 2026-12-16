@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "32 pinned-model text encodings and fixed learned HNSW checkpoint/index reload; no retraining or timing claims",
+  "query_count": 32,
+  "max_absolute_feature_difference": 1.4156103134155273e-07,
+  "within_absolute_tolerance": 0.0001,
+  "identical_top10_rankings": 32,
+  "encoder": {
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "max_seq_length": 256,
+    "normalize": true
+  }
+}

@@ -1,0 +1,1 @@
+RAGAS scoring requires optional dependencies. Install with `python -m pip install -r requirements-ragas.txt`. Missing: ragas, langchain_openai, langchain_huggingface

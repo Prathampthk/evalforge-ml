@@ -2,7 +2,9 @@
 
 Review date: December 15, 2026 (America/Chicago). Reviewed `phase-2-neural-ranking` at `c108867` against local `main` at `e707e9442aac20f5f279853fa7106ffebd720947`. The review fixes are committed locally as `80d3793`; this document and its audit evidence accompany a separate documentation commit. No merge, push, history rewrite, model tuning or new held-out quality experiment was performed during this review.
 
-## Merge recommendation: NO-GO
+> Follow-up, December 16: [dependency remediation and fresh-environment validation](phase-2-security-review.md) supersede this historical dependency blocker. Original findings and evidence below are preserved.
+
+## Merge recommendation at this review: NO-GO
 
 The retrieval implementation and published arithmetic are credible within their stated limits. The learned tower's negative result is reported honestly. However, the dependency vulnerability gate fails on the declared runtime requirements. A successful test suite or `pip check` does not override that failure. Resolve or explicitly disposition the dependency advisories with affected-path evidence and verify the resulting Python 3.11 PR checks before merging. This review does not approve an advisory suppression or a broad, untested dependency upgrade.
 

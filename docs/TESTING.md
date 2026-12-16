@@ -11,7 +11,7 @@ Before running tests:
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 ## Running Tests
@@ -73,3 +73,17 @@ Generated experiment source snapshots are excluded from static analysis to avoid
 Current local validation: **169 passed, no skips**, including a real two-worker loopback service, 12 competing updates/40 queries during writes, both worker PIDs, stale-version rejection and restart. Snapshot tests also abruptly terminate a spawned writer before activation and verify the committed version and subsequent lock recovery. Dataset-preparation tests preserve raw labels and check explicit exclusions. These tests use the labeled test-hash encoder and mocked LLMs; real MiniLM quality/load is separate [published evidence](SERVING_PERFORMANCE.md).
 
 The full suite needs localhost port binding permission. `python -m evaluation.docker_check` additionally needs Docker and builds a disposable nonroot image; it performs the same HTTP consistency checks across an actual volume-backed container restart. It needs httpx and Pydantic on the host (Pydantic supplies the evaluation package's exported dataset contracts). CI runs this job independently of unit tests, plus the unchanged deterministic quality gate. See [current CI/Docker evidence](PERFORMANCE_AUDIT.md). No noisy CI latency threshold or unsupported coverage percentage is claimed.
+
+
+## Dependency security profiles (December 2026)
+
+The core full suite runs without RAGAS installed and tests the actionable optional-install error. To require and test the real judge SDK as well:
+
+```bash
+python -m pip install -r requirements-dev.txt -r requirements-ragas.txt
+python -m pip check
+python -m pip_audit --local
+EVALFORGE_REQUIRE_RAGAS=1 RAGAS_DO_NOT_TRACK=true OMP_NUM_THREADS=1 python -m pytest tests/
+```
+
+Fresh core and optional Python 3.14 environments each pass 197 tests with no skips. The optional SDK test executes real RAGAS evaluation against a deterministic local fake judge, with network connections forbidden; it does not spend provider tokens or establish judge accuracy. CI separately installs/audits core, optional RAGAS and serving profiles, and retains the offline learned smoke and deterministic retrieval gate. See [security review](phase-2-security-review.md) for actual versions, raw outputs, interpreter coverage and remaining Docker/remote checks.

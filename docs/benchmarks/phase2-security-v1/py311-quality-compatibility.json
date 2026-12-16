@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "python": "3.11.18",
+  "scope": "fixed-checkpoint rescoring with interpreter-compatible NumPy/scikit-learn; no tuning/training",
+  "compared_quality_values": 168,
+  "maximum_absolute_quality_difference": 0.0,
+  "candidate_recall_identical": true,
+  "ann_per_query_records_identical": true,
+  "new_report_sha256": "e0ad0f4235aa32feed788eab3b5e45c7a17e47c6be7e2fe412ed76264ed4675d"
+}

@@ -35,7 +35,7 @@ OMP_NUM_THREADS=1 python -m neural.cli validate --config configs/neural/scifact.
 OMP_NUM_THREADS=1 python -m neural.cli evaluate --config configs/neural/scifact.yaml --run evaluation/reports/phase2-training-v2 --output evaluation/reports/phase2-test-v2
 ```
 
-[Training, architecture, native-runtime setup and all commands](docs/model-training.md) cover embedding export, flat/HNSW indexing, new text queries, inference benchmarks, comparisons and error reports. [Learning guide](docs/learning-guide.md) connects 20 technical topics to actual functions, examples and interview questions. [Architecture decisions](docs/adr/) and the [mandatory audit/plan](docs/phase-2-plan.md) explain reuse and tradeoffs. The original evidence records 184 passing tests; the [pre-merge review](docs/phase-2-review.md) records **195 passing tests** and an offline learned-pipeline CI smoke test. **Current recommendation: NO-GO pending dependency remediation**; the dependency vulnerability gate fails. Phase 2 remote CI remains unverified.
+[Training, architecture, native-runtime setup and all commands](docs/model-training.md) cover embedding export, flat/HNSW indexing, new text queries, inference benchmarks, comparisons and error reports. [Learning guide](docs/learning-guide.md) connects 20 technical topics to actual functions, examples and interview questions. [Architecture decisions](docs/adr/) and the [mandatory audit/plan](docs/phase-2-plan.md) explain reuse and tradeoffs. The original evidence records 184 passing tests; the [pre-merge review](docs/phase-2-review.md) records **195 passing tests** and an offline learned-pipeline CI smoke test. **Current recommendation: CONDITIONAL GO**: the [security remediation](docs/phase-2-security-review.md) audits both fresh core and upgraded optional RAGAS environments clean, with **197 tests passing in each**. Docker and remote PR validation remain outstanding.
 
 These are one-domain, one-seed results over incomplete relevance judgments. The transformer is frozen, the CPU performance workload is short and warm, and actual GPU training, learned-model HTTP deployment and production capacity are unverified. The higher point NDCG of TF-IDF plus reranking does not establish superiority over BM25; its paired confidence interval includes zero.
 
@@ -160,6 +160,8 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
+Core installation excludes the optional RAGAS/LangChain judge stack. Retrieval experiments and neural training retain their existing requirements files. For judge scoring or the notebook, install `python -m pip install -r requirements-ragas.txt` (Python 3.11+). Shared [security constraints](constraints/security.txt) apply to core, serving and optional profiles; [validated version snapshots and audit results](docs/phase-2-security-review.md) document reproducibility and platform limits.
+
 On Windows use `py -3.11 -m venv .venv`, `.venv\Scripts\Activate.ps1`, and `Copy-Item .env.example .env`. First use requires downloading the embedding model and possibly tokenizer assets. This repository runs from its root; it is not currently an installable Python distribution.
 
 ## Environment configuration
@@ -276,7 +278,7 @@ python -m flake8 .
 python -m mypy
 ```
 
-The pre-upgrade baseline was 72 passed / 24 skipped. The upgrade isolates API startup with mocks so those contract tests run without credentials; explicit in-memory exporters validate telemetry. The Phase 2 local suite passes 195 tests with no skips after review fixes; the frozen initial Phase 2 evidence recorded 184 and the historical Phase 1 CI run covered 169. For real-model macOS runs, also follow the native-runtime setup in [serving methodology](docs/SERVING_PERFORMANCE.md). See the [performance audit](docs/PERFORMANCE_AUDIT.md) for current CI and Docker evidence.
+The pre-upgrade baseline was 72 passed / 24 skipped. The upgrade isolates API startup with mocks so those contract tests run without credentials; explicit in-memory exporters validate telemetry. The security remediation passes 197 tests with no skips in each fresh core/optional environment; the pre-merge review recorded 195, the initial Phase 2 evidence 184, and historical Phase 1 CI 169. For real-model macOS runs, also follow the native-runtime setup in [serving methodology](docs/SERVING_PERFORMANCE.md). See the [performance audit](docs/PERFORMANCE_AUDIT.md) for current CI and Docker evidence.
 
 Tests exercise loading, embeddings, vector indexes, retrieval, agents, runtime behavior, telemetry, evaluation, and API behavior. Many substitute fake models/clients. CI now includes the API contract tests and a versioned deterministic retrieval regression gate. The larger SciFact workflow runs separately, manually or monthly. See [testing](docs/TESTING.md) and the [release audit](docs/RELEASE_AUDIT.md) for actual validation results and limitations.
 
