@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Validate actual legacy/retrieval CPU containers and optional judge profile. Pin auditable CPU torch, remove incompatible CUDA dependencies, upgrade vulnerable image/CI installer tooling and make audits strict with CPU-label coverage. Preserve model/results evidence; see `docs/phase-2-final-validation.md`.
+
 - Remediate the Phase 2 security blocker with RAGAS 0.4.4/current patched adapters in an explicit optional profile, shared security floors and fresh core/optional audits. Preserve CLI behavior and historical benchmarks; add actionable optional-install errors and real offline SDK compatibility coverage. See `docs/phase-2-security-review.md` for resolved versions, tests and outstanding Docker/PR checks.
 
 - Add supervised PyTorch query/document projection heads, multi-positive contrastive training, negative sampling, AdamW, early stopping and checked inference checkpoints over frozen pinned features.

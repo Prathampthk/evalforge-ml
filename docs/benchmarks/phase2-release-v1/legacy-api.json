@@ -1,0 +1,16 @@
+{
+  "status": "COMPLETE",
+  "scope": "actual legacy API container; real cached pinned MiniLM and local deterministic OpenAI-compatible transport; no live provider or learned-model HTTP",
+  "health": "PASS",
+  "openapi": "PASS",
+  "unauthorized_status": 401,
+  "ingested_chunks": 1,
+  "real_embedding_retrieval": "PASS",
+  "local_llm_transport_query": "PASS",
+  "sync_evaluation_contract": "PASS",
+  "ndjson_stream": "PASS",
+  "invalid_query_status": 422,
+  "docker_healthcheck": "PASS",
+  "graceful_shutdown": "PASS",
+  "exit_code": 0
+}

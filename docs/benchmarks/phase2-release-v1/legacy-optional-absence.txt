@@ -1,0 +1,1 @@
+PASS: optional RAGAS absent; actionable install error

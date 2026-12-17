@@ -2,6 +2,8 @@
 
 Date: December 16, 2026, America/Chicago. Starting point: `phase-2-neural-ranking`, `c324c79` (review fixes `80d3793`). This work does not merge, push, rewrite history, retrain the SciFact models or replace historical evidence.
 
+> Final validation follow-up: [both supported containers and the optional profile now pass](phase-2-final-validation.md), including strict complete-inventory audits. Earlier Docker-unavailable statements below record the security review at that time; remote PR checks are the remaining release condition.
+
 ## Decision and scope
 
 **CONDITIONAL GO:** the identified dependency blocker is resolved in fresh macOS core and optional-judge environments, with no ignored advisories. Final release still requires the existing Docker integration and remote PR checks. Docker is installed but its daemon is stopped; no container build or container success is claimed. The environment evidence and exact commands below define what was validated.

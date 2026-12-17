@@ -1,0 +1,9 @@
+{
+  "status": "COMPLETE",
+  "scope": "retrieval image health/schema/auth and graceful two-worker shutdown; synthetic encoder",
+  "docker_healthcheck": "PASS",
+  "openapi": "PASS",
+  "unauthorized_status": 401,
+  "graceful_shutdown": "PASS",
+  "exit_code": 0
+}
