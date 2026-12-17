@@ -4,7 +4,7 @@
 
 EvalForge measures how well lexical, pretrained dense and learned retrieval find relevant documents, and what indexing and inference cost. It combines reproducible offline experiments with a separate snapshot-aware FastAPI retrieval service.
 
-Version **0.1.0 foundation + unreleased retrieval infrastructure upgrade** · Maintainer: **Pratham Pathak** · [Repository](https://github.com/Prathampthk/evalforge-ml) · [MIT license](LICENSE)
+Version **0.2.0 — Phase 2 released** · Maintainer: **Pratham Pathak** · [Repository](https://github.com/Prathampthk/evalforge-ml) · [MIT license](LICENSE)
 
 ## Phase 2 — Supervised retrieval and ranking
 
@@ -35,7 +35,7 @@ OMP_NUM_THREADS=1 python -m neural.cli validate --config configs/neural/scifact.
 OMP_NUM_THREADS=1 python -m neural.cli evaluate --config configs/neural/scifact.yaml --run evaluation/reports/phase2-training-v2 --output evaluation/reports/phase2-test-v2
 ```
 
-[Training, architecture, native-runtime setup and all commands](docs/model-training.md) cover embedding export, flat/HNSW indexing, new text queries, inference benchmarks, comparisons and error reports. [Learning guide](docs/learning-guide.md) connects 20 technical topics to actual functions, examples and interview questions. [Architecture decisions](docs/adr/) and the [mandatory audit/plan](docs/phase-2-plan.md) explain reuse and tradeoffs. The original evidence records 184 passing tests; the [pre-merge review](docs/phase-2-review.md) records **195 passing tests** and an offline learned-pipeline CI smoke test. **Current recommendation: GO for personal review**: the [security remediation](docs/phase-2-security-review.md) audits both fresh core and upgraded optional RAGAS environments clean, with **197 tests passing in each**. The [final local container validation](docs/phase-2-final-validation.md) passes for both supported images and the optional judge profile. [PR #2](https://github.com/Prathampthk/evalforge-ml/pull/2) is open; all 12 jobs passed on the validated code commit. Merge and release still require the maintainer’s personal approval.
+[Training, architecture, native-runtime setup and all commands](docs/model-training.md) cover embedding export, flat/HNSW indexing, new text queries, inference benchmarks, comparisons and error reports. [Learning guide](docs/learning-guide.md) connects 20 technical topics to actual functions, examples and interview questions. [Architecture decisions](docs/adr/) and the [mandatory audit/plan](docs/phase-2-plan.md) explain reuse and tradeoffs. Phase 2 was merged through [PR #2](https://github.com/Prathampthk/evalforge-ml/pull/2) after all 12 CI jobs passed at the approved head. The [security remediation](docs/phase-2-security-review.md) records clean fresh core/optional dependency audits and **197 passing tests in each environment**. Both supported CPU images and the optional judge profile passed [container validation](docs/phase-2-final-validation.md). See the [v0.2.0 release notes](docs/releases/v0.2.0.md) for measured results, validation scope and remaining limitations. Earlier review documents retain their historical assessments.
 
 These are one-domain, one-seed results over incomplete relevance judgments. The transformer is frozen, the CPU performance workload is short and warm, and actual GPU training, learned-model HTTP deployment and production capacity are unverified. The higher point NDCG of TF-IDF plus reranking does not establish superiority over BM25; its paired confidence interval includes zero.
 
@@ -174,7 +174,7 @@ LLM_MODEL=gpt-4o-mini
 RAG_API_TOKEN=replace-with-a-long-random-token
 RAG_AUTH_DISABLED=false
 TELEMETRY_SERVICE_NAME=evalforge
-SERVICE_VERSION=0.1.0
+SERVICE_VERSION=0.2.0
 ```
 
 Leave `LLM_BASE_URL` unset for OpenAI, or set an OpenAI-compatible provider endpoint and matching model. See [.env.example](.env.example) and [configuration](docs/CONFIGURATION.md).
@@ -221,7 +221,7 @@ Export `RAG_API_TOKEN` in your shell for these curl commands; `.env` loading ins
 docker compose up --build
 ```
 
-The image is `evalforge-ml:0.1.0`. Existing Compose service/network/container identifiers are preserved. The legacy container entrypoint now defaults to one worker. Multiple legacy workers require explicit pinned shared-snapshot mode; a mounted volume alone does not synchronize the legacy index. The separate `Dockerfile.retrieval` runs the new snapshot-aware retrieval app with two workers. See [deployment notes](docs/DEPLOYMENT.md).
+The image is `evalforge-ml:0.2.0`. Existing Compose service/network/container identifiers are preserved. The legacy container entrypoint now defaults to one worker. Multiple legacy workers require explicit pinned shared-snapshot mode; a mounted volume alone does not synchronize the legacy index. The separate `Dockerfile.retrieval` runs the new snapshot-aware retrieval app with two workers. See [deployment notes](docs/DEPLOYMENT.md).
 
 ## Running evaluation benchmarks
 
@@ -310,7 +310,7 @@ The retrieval infrastructure upgrade implements versioned data, lexical/dense/AN
 
 ## Project status
 
-**v0.1.0 foundation with an unreleased retrieval-infrastructure upgrade.** Configuration-driven, provenance-rich retrieval experiments and small-fixture regression gates are implemented. Production readiness, cross-model inference optimization, multi-seed generalization, and independently validated LLM judgments remain future work. Measured domain comparisons and HTTP load tests are documented above. See [release notes](CHANGELOG.md) and [release audit](docs/RELEASE_AUDIT.md) before publishing.
+**v0.2.0 — Phase 2 completed.** Reproducible lexical, pretrained and learned retrieval experiments, validation-selected ranking models, versioned FAISS snapshots and CI regression gates are implemented. Production readiness, transformer fine-tuning, multi-seed generalization, learned-model HTTP serving and independently validated live LLM judgments remain future work. See the [changelog](CHANGELOG.md) and [release notes](docs/releases/v0.2.0.md); frozen benchmark evidence is preserved unchanged.
 
 ## License and acknowledgements
 

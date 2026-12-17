@@ -137,7 +137,7 @@ class HealthCheckResponse(BaseModel):
     status: str  # "healthy" | "degraded" | "unhealthy"
     timestamp: float
     components: dict[str, str]
-    version: str = "0.1.0"
+    version: str = "0.2.0"
 
 
 class ErrorResponse(BaseModel):
@@ -397,7 +397,7 @@ app = FastAPI(
         "An extensible machine learning evaluation platform for benchmarking retrieval-augmented "
         "generation pipelines, analyzing model reliability, and optimizing inference performance."
     ),
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -485,7 +485,7 @@ async def root():
     """Root endpoint: API info."""
     return {
         "name": "EvalForge API",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "docs": "/docs",
         "health": "/health",
     }
@@ -732,7 +732,7 @@ def custom_openapi():
 
     openapi_schema = get_openapi(
         title="EvalForge API",
-        version="0.1.0",
+        version="0.2.0",
         description=(
             "An extensible machine learning evaluation platform for benchmarking retrieval-augmented "
             "generation pipelines, analyzing model reliability, and optimizing inference performance."

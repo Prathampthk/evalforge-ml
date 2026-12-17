@@ -1,28 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-16
 
-- Validate actual legacy/retrieval CPU containers and optional judge profile. Pin auditable CPU torch, remove incompatible CUDA dependencies, upgrade vulnerable image/CI installer tooling and make audits strict with CPU-label coverage. Preserve model/results evidence; see `docs/phase-2-final-validation.md`.
-
-- Remediate the Phase 2 security blocker with RAGAS 0.4.4/current patched adapters in an explicit optional profile, shared security floors and fresh core/optional audits. Preserve CLI behavior and historical benchmarks; add actionable optional-install errors and real offline SDK compatibility coverage. See `docs/phase-2-security-review.md` for resolved versions, tests and outstanding Docker/PR checks.
-
-- Add supervised PyTorch query/document projection heads, multi-positive contrastive training, negative sampling, AdamW, early stopping and checked inference checkpoints over frozen pinned features.
-- Add BM25, pairwise residual reranking, MAP/coverage, validation-only selection, reloadable learned flat/HNSW indexes, a reproducible neural CLI and paired-query error analysis.
-- Record real SciFact training/quality/CPU stage-and-batch results, including the trained-tower regression and reranking improvement, with exact source snapshots and a technical learning guide.
-- Record 184 initial local tests and the original deterministic retrieval gate. The subsequent pre-merge review passes 195 tests, adds explicit offline learned-pipeline CI coverage, hardens artifact/data validation and corrects BM25 timing labels.
-- Replace the crashing Safety scan with fail-closed pip-audit. Dependency remediation remains a merge blocker; see `docs/phase-2-review.md`. Review fixes are local and have not been pushed.
-
-- Bound LangChain integrations to the RAGAS 0.2-compatible family after a fresh Linux CI install exposed dependency drift; validate caches before imports and smoke-test actual judge integrations.
-
-- Add strict versioned BEIR-compatible corpus/query/qrel manifests and bounded checksum-verified SciFact preparation.
-- Implement graded Recall/Precision/MRR/NDCG/Hit Rate with documented semantics and independent reference checks.
-- Add JSON/YAML experiments for sparse TF-IDF and pinned MiniLM exact/HNSW/IVF/MMR retrieval, real corpus subsets, index artifacts and performance measurements.
-- Add paired query bootstrap intervals, frozen code snapshots, privacy-safe correlated traces, versioned CI quality gates, and separate public-benchmark workflow.
-- Run API contract tests without external credentials; preserve RAGAS while adding prompt/token/cost provenance and cache integrity checks.
-
-- Add a reproducible, corpus-backed TF-IDF/FAISS retrieval benchmark comparing similarity search and MMR.
-- Report Recall@K, MRR@K, NDCG@K, warm-query latency, per-query rankings, and input/environment provenance.
-- Add ranking-math, judgment-validation, and end-to-end benchmark tests; record initial sample results and limitations.
+- Complete Phase 2 through merge-commit PR #2, preserving development history and all historical benchmark artifacts.
+- Add frozen MiniLM features with trainable two-tower projection heads, multi-positive contrastive training, hard/uniform negatives, validation-only checkpoint selection, checked checkpoints and learned flat/HNSW artifact reload.
+- Add BM25, a pairwise residual reranker, MAP/coverage, matched evaluation and per-query error analysis. SciFact TF-IDF + ranker reaches Recall@10 0.8057 / NDCG@10 0.6711; the two-tower model regresses versus pretrained dense retrieval.
+- Record actual-text, warm in-process CPU P95 of 3.458 ms (learned flat) and 3.504 ms (+ ranker), including encoding. Batch-16 encoding/projection throughput is 2.08× batch-1 on the fixed 32-query workload; these are not HTTP measurements.
+- Include reproducible corpus/query/qrel manifests, ranking metrics, lexical/dense/ANN experiments, snapshot-aware retrieval serving, concurrent HTTP benchmarks, traces and deterministic regression gates from the retrieval infrastructure upgrade.
+- Resolve dependency security blockers through optional RAGAS isolation, patched security constraints, auditable CPU torch, upgraded container installer tooling and strict fail-closed audits. Current validated profiles report zero findings; historical audit failures remain documented.
+- Validate 197 tests in each fresh core/optional environment, offline learned-pipeline smoke tests, both supported CPU images, optional SDK compatibility and multi-worker Docker update/restart integration. All 12 approved-head CI jobs pass.
+- Preserve upstream attribution. Learned HTTP serving, GPU training, production capacity and live provider scoring remain unverified. See [release notes](docs/releases/v0.2.0.md) for methodology and limitations.
 
 ## 0.1.0 — Initial EvalForge release preparation
 

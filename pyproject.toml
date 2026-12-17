@@ -1,7 +1,7 @@
 # Release identity only; installation uses requirements.txt, not pip install .
 [tool.evalforge]
 name = "evalforge-ml"
-version = "0.1.0"
+version = "0.2.0"
 maintainer = "Pratham Pathak"
 maintainer_email = "prathampthk13@gmail.com"
 description = "An extensible machine learning evaluation platform for benchmarking retrieval-augmented generation pipelines, analyzing model reliability, and optimizing inference performance."

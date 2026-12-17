@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="EvalForge Retrieval API", version="0.2.0-dev", lifespan=lifespan)
+app = FastAPI(title="EvalForge Retrieval API", version="0.2.0", lifespan=lifespan)
 
 
 @app.middleware("http")

@@ -125,7 +125,7 @@ class TelemetryConfig:
         default_factory=lambda: _parse_int_env("OTEL_METRIC_EXPORT_INTERVAL_MS", 60000)
     )
     log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
-    service_version: str = field(default_factory=lambda: os.getenv("SERVICE_VERSION", "0.1.0"))
+    service_version: str = field(default_factory=lambda: os.getenv("SERVICE_VERSION", "0.2.0"))
     environment: str = field(default_factory=lambda: os.getenv("ENVIRONMENT", "local"))
 
 
