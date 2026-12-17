@@ -1,0 +1,60 @@
+{
+  "date_local": "2026-12-16 America/Chicago",
+  "recorded_at_utc": "2026-12-17T01:20:21.609879+00:00",
+  "docker_engine": "29.9.2",
+  "container_profiles": {
+    "retrieval": {
+      "status": "PASS",
+      "python": "3.11.18",
+      "packages": 75,
+      "advisories": 0,
+      "skipped": 0,
+      "image_id": "sha256:5f8beb7b4bf9929326ec234a46ec0ff6397d6a5a5d5340186c18a87164bea526",
+      "architecture": "arm64",
+      "os": "linux",
+      "size_bytes": 2104153448,
+      "user": "app",
+      "torch": "2.15.0+cpu"
+    },
+    "legacy": {
+      "status": "PASS",
+      "python": "3.11.18",
+      "packages": 89,
+      "advisories": 0,
+      "skipped": 0,
+      "image_id": "sha256:f09566f356fa88c8aeda04c978fd31036f8d194509503f90f7d17f5cbe7e7390",
+      "architecture": "arm64",
+      "os": "linux",
+      "size_bytes": 2166700975,
+      "user": "app",
+      "torch": "2.15.0+cpu"
+    },
+    "optional": {
+      "status": "PASS",
+      "python": "3.11.18",
+      "packages": 136,
+      "advisories": 0,
+      "skipped": 0,
+      "image_id": "sha256:67dd75df4a9af2b4dd49f628d35e865a5fbaab0ca5607adef885f0111b0ddcdd",
+      "architecture": "arm64",
+      "os": "linux",
+      "size_bytes": 2782003772,
+      "user": "app",
+      "torch": "2.15.0+cpu"
+    }
+  },
+  "legacy_scope": "real pinned MiniLM and deterministic local OpenAI-compatible transport; no live provider",
+  "retrieval_scope": "synthetic hash encoder; actual HTTP/FAISS multi-worker snapshot integration",
+  "learned_model_http": "not implemented or claimed",
+  "live_provider_scoring": "unverified; no configured provider key at validation check",
+  "local_tests": 197,
+  "optional_container_tests": 8,
+  "remote_ci": "pending; branch not yet pushed",
+  "recommendation": "local validation PASS; remote PR checks pending",
+  "fixes": [
+    "Pin CPU torch to validated upstream 2.15.0 instead of CPU-index-only 2.16.0",
+    "Install CPU wheels in legacy image to remove platform-incompatible CUDA dependency",
+    "Upgrade retrieval pip>=26.2 and setuptools>=84.1",
+    "Use strict audits, and OSV for CPU version-label coverage; known-vulnerable positive control detected 23 records"
+  ]
+}

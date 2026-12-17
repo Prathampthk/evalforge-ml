@@ -93,3 +93,29 @@ flowchart TD
 ```
 
 This path does not call an LLM or replace `RAGPipeline`. Dataset text and qrels stay separate from trace metadata. Experiment IDs link privacy-safe stage spans to file artifacts. See [experiments](EXPERIMENTS.md), [datasets](DATASETS.md), and [measured results](SCIFACT_RESULTS.md).
+
+
+## Phase 2 learned retrieval and ranking
+
+`neural` extends the existing corpus/evaluation interfaces with trainable models and a reproducible CLI. `data.py` produces grouped development splits and hash-verified frozen MiniLM features. `models.py` contains independent query/document MLPs and a residual pair ranker. `training.py` implements multi-positive contrastive/pairwise training, AdamW, early stopping and checked tensor checkpoints. `retrieval.py` supplies an embedding-wrapper-compatible encoder and uses existing `SearchIndex` construction/restoration for flat/HNSW indexes. The core `Retriever`/`VectorStore` compatibility path is tested.
+
+```mermaid
+flowchart TD
+  Data[Hashed SciFact corpus and qrels] --> Split[Grouped train and validation; held-out test]
+  Split --> Features[Frozen pinned MiniLM features]
+  Features --> Train[Two-tower and pairwise training]
+  Train --> Select[Validation checkpoint, ANN and pool selection]
+  Select --> Frozen[Hash-frozen selection artifact]
+  Frozen --> Test[Matched K=5,10,20 evaluation]
+  Test --> Evidence[Raw rankings, MAP, coverage and paired comparisons]
+  Features --> DocTower[Selected document projection]
+  Frozen --> DocTower
+  DocTower --> Index[Existing flat or HNSW SearchIndex]
+  Query[New query text] --> Encoder[MiniLM plus trained query tower]
+  Encoder --> Index
+  Index --> Candidates[Candidate IDs]
+  Candidates --> Ranker[Optional learned pair reranking]
+  Ranker --> Results[Final ranked IDs]
+```
+
+`experiment.py` records environment/source snapshots and clearly scoped pre-encoded versus real-text inference timings. `analysis.py` creates paired-query diagnostics and plots from complete reports. New ranking-v3 AP/coverage wraps the original ranking-v2 math. Existing snapshots and HTTP apps continue using their established encoder contracts. The learned adapter is exercised through the CLI and core retrieval interface; HTTP checkpoint publication is future integration work. See [training](model-training.md), [results](phase-2-results.md) and [learning guide](learning-guide.md).

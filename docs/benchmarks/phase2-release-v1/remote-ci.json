@@ -1,0 +1,104 @@
+{
+  "head": "b896416788ce9ed4ff94a076b622961c6e2cfa62",
+  "run_id": 49950786600,
+  "url": "https://github.com/Prathampthk/evalforge-ml/actions/runs/49950786600",
+  "pr_url": "https://github.com/Prathampthk/evalforge-ml/pull/2",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 153961889038,
+      "name": "Docker retrieval and snapshot integration",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889273,
+      "name": "learned-retrieval-smoke / learned-retrieval-smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889298,
+      "name": "type-check / mypy",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889339,
+      "name": "unit-tests / pytest",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889371,
+      "name": "retrieval-regression / retrieval-regression",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889413,
+      "name": "format / black",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889480,
+      "name": "security-scan / bandit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889492,
+      "name": "lint / flake8",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889568,
+      "name": "dependency-scan (serving) / pip-audit-serving",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889578,
+      "name": "optional-ragas / optional-ragas",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889744,
+      "name": "dependency-scan (ragas) / pip-audit-ragas",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153961889893,
+      "name": "dependency-scan (core) / pip-audit-core",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "evidence": {
+    "unit": [
+      "2026-12-17T01:30:03.6850699Z ======================= 197 passed, 1 warning in 10.20s ========================"
+    ],
+    "optional": [
+      "2026-12-17T01:29:38.0822024Z No broken requirements found.",
+      "2026-12-17T01:30:04.2101529Z No known vulnerabilities found",
+      "2026-12-17T01:30:19.6620398Z ======================= 197 passed, 1 warning in 13.44s ========================"
+    ],
+    "docker": [
+      "2026-12-17T01:30:03.6137843Z {\"checks\": {\"concurrent_updates\": 12, \"count\": 13, \"queries_during_updates\": 40, \"stale_update_status\": 409, \"version\": \"c956e23617b44fb499f5fe4eb90160f4\", \"worker_pids\": [8, 9]}, \"completed_at\": \"2026-12-17T01:30:00.004910+00:00\", \"encoder\": \"synthetic-test-word-hash\", \"restart\": {\"query_after_restart\": \"passed\", \"restored_count\": 13, \"restored_version\": \"c956e23617b44fb499f5fe4eb90160f4\", \"restored_worker_pids\": [8, 9]}, \"scope\": \"actual Docker HTTP/FAISS snapshot integration, not semantic model performance\", \"started_at\": \"2026-12-17T01:27:51.506633+00:00\", \"status\": \"COMPLETE\"}"
+    ]
+  },
+  "optional_harness": "skipped by configured label condition; not part of the twelve CI jobs",
+  "scope": "Code-validation commit; live PR checks cover later documentation-only heads",
+  "initial_failure": {
+    "run_id": 49950196974,
+    "head": "773261839d983248115d6c6cecb6acde6c2dc733",
+    "cause": "Shell interpolation of quoted install commands failed summary writing after successful audits",
+    "fix_commit": "b896416",
+    "local_regression": "Quoted/multiline/metacharacter text preserved as data without execution"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "feature_identity": "e691b1066431b5599b30fc44d5b1ea1f4342f61e6bfeb44788ce602733f9b57c",
+  "tower": "dim128",
+  "checkpoint_sha256": "7052f34fcb1f25c405afb304840edbd788f1276dba995e8602578a6c1ebad5a0",
+  "criterion": "highest validation NDCG@10; declared configuration order breaks ties",
+  "test_metrics_accessed": false
+}

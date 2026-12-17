@@ -1,0 +1,101 @@
+{
+  "date_local": "2026-12-16 America/Chicago",
+  "recorded_at_utc": "2026-12-16T18:12:50.004366+00:00",
+  "starting_commit": "c324c79",
+  "remediation_commit": "2e4beab",
+  "recommendation": "CONDITIONAL GO pending Docker and remote PR checks",
+  "baseline": {
+    "runtime_advisory_records": 13,
+    "distinct_package_advisory_pairs": 7,
+    "affected_packages": 5,
+    "installed_advisory_records": 63,
+    "installed_affected_packages": 7
+  },
+  "fresh_installed_profiles": {
+    "core": {
+      "audit_status": "PASS",
+      "advisory_records": 0,
+      "audited_packages": 128,
+      "skipped_packages": 0,
+      "pytest_summary": "197 passed, 3 warnings in 8.87s",
+      "pip_check": "PASS",
+      "python": "3.14.2"
+    },
+    "ragas": {
+      "audit_status": "PASS",
+      "advisory_records": 0,
+      "audited_packages": 172,
+      "skipped_packages": 0,
+      "pytest_summary": "197 passed, 3 warnings in 12.39s",
+      "pip_check": "PASS",
+      "python": "3.14.2"
+    },
+    "py311": {
+      "audit_status": "PASS",
+      "advisory_records": 0,
+      "audited_packages": 173,
+      "skipped_packages": 0,
+      "pytest_summary": "197 passed, 1 warning in 11.74s",
+      "pip_check": "PASS",
+      "python": "3.11.18"
+    }
+  },
+  "resolved_profiles": {
+    "core": {
+      "audit_status": "PASS",
+      "advisory_records": 0,
+      "packages": 85
+    },
+    "ragas": {
+      "audit_status": "PASS",
+      "advisory_records": 0,
+      "packages": 132
+    },
+    "serving": {
+      "audit_status": "PASS",
+      "advisory_records": 0,
+      "packages": 71
+    }
+  },
+  "audit_tool": "pip-audit 2.10.1, default PyPI service, no ignores/skips",
+  "validation": {
+    "black": "PASS:81 Python files; notebook formatting extras absent",
+    "flake8": "PASS",
+    "mypy": "PASS:48 source files",
+    "bandit": "PASS:0 findings/errors",
+    "python311_static_checks": "PASS",
+    "offline_ml_smoke": "26 passed in 3.79s",
+    "optional_judge_tests": "8 passed in 2.98s on Python3.14; 8 passed in 2.43s on Python3.11",
+    "ranking_v2_gate": "PASS on both Python3.14 and3.11",
+    "fixture_quality_gate": "PASS; annotation-derived fixture, not model quality",
+    "yaml_syntax": "PASS; remote execution unverified"
+  },
+  "compatibility": {
+    "fixed_checkpoint_quality_values_compared_per_interpreter": 168,
+    "maximum_absolute_quality_difference": 0,
+    "candidate_recall_and_ann_records": "identical on Python3.14 and3.11",
+    "fresh_text_queries": 32,
+    "max_absolute_encoder_feature_difference": 1.4156103134155273e-07,
+    "identical_top10_rankings": 32,
+    "historical_artifacts_changed": false,
+    "new_performance_claims": false,
+    "scifact_retraining": false
+  },
+  "docker": "UNAVAILABLE: Docker Desktop daemon stopped; probe output retained",
+  "remote_ci": "NOT RUN; no push or merge",
+  "unverified": [
+    "Linux container builds and startup/shutdown",
+    "live credentialed judge scoring/accuracy",
+    "real GPU",
+    "learned checkpoint HTTP publication",
+    "long-duration performance",
+    "portable hash-locked cross-platform resolution"
+  ],
+  "commands": {
+    "fresh_install": "python -m pip install --upgrade pip; python -m pip install -r requirements-dev.txt [-r requirements-ragas.txt]",
+    "audit_installed": "python -m pip_audit --local --format json --output <profile>-audit.json",
+    "audit_resolution": "python -m pip_audit -r requirements[-ragas|-serving].txt --format json --output <profile>-resolved-audit.json",
+    "tests": "OMP_NUM_THREADS=1 RAGAS_DO_NOT_TRACK=true [EVALFORGE_REQUIRE_RAGAS=1] python -m pytest tests/ -q",
+    "quality": "OMP_NUM_THREADS=1 python -m neural.cli evaluate --config configs/neural/scifact.yaml --run evaluation/reports/phase2-training-v2 --output artifacts/security-remediation/<profile>-quality"
+  }
+}

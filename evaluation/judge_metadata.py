@@ -39,10 +39,14 @@ def judge_accounting(result) -> dict:
 
 
 def judge_identity() -> dict:
+    try:
+        ragas_version = importlib.metadata.version("ragas")
+    except importlib.metadata.PackageNotFoundError:
+        ragas_version = None
     return {
         "model": os.getenv("LLM_MODEL", "gpt-4o-mini"),
         "version": os.getenv("JUDGE_MODEL_VERSION") or "unspecified provider alias; not immutable",
-        "ragas_version": importlib.metadata.version("ragas"),
+        "ragas_version": ragas_version,
         "temperature": 0.0,
         "human_label_validation": "not measured; no independently human-labeled answer subset available",
         "judge_disagreement": None,

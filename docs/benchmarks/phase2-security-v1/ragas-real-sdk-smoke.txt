@@ -1,0 +1,5 @@
+/Users/prathampthk/Documents/Nerdy stuffs/Projects/RAG_Pipeline/artifacts/security-remediation/ragas-real-sdk-smoke.py:4: DeprecationWarning: Importing Faithfulness from 'ragas.metrics' is deprecated and will be removed in v1.0. Please use 'ragas.metrics.collections' instead. Example: from ragas.metrics.collections import Faithfulness
+  from ragas.metrics import Faithfulness
+/Users/prathampthk/Documents/Nerdy stuffs/Projects/RAG_Pipeline/artifacts/security-remediation/ragas-real-sdk-smoke.py:6: DeprecationWarning: LangchainLLMWrapper is deprecated and will be removed in a future version. Use llm_factory instead: from openai import OpenAI; from ragas.llms import llm_factory; llm = llm_factory('gpt-4o-mini', client=OpenAI(api_key='...'))
+  llm = LangchainLLMWrapper(FakeListLLM(responses=[
+PASS: real RAGAS evaluate, dataset, wrapper, faithfulness, score extraction and coverage; deterministic local FakeListLLM, no provider calls

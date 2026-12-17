@@ -43,12 +43,30 @@ import statistics
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+import importlib.util
 
 from dotenv import load_dotenv
 from evaluation.judge_metadata import judge_accounting, judge_identity, prompt_manifest
 from evaluation.retrieval_data import sha256
 
 load_dotenv()
+
+
+class OptionalJudgeDependencyError(RuntimeError):
+    """Judge scoring was requested without its optional integrations."""
+
+
+def _require_judge_dependencies() -> None:
+    missing = [
+        name
+        for name in ("ragas", "langchain_openai", "langchain_huggingface")
+        if importlib.util.find_spec(name) is None
+    ]
+    if missing:
+        raise OptionalJudgeDependencyError(
+            "RAGAS scoring requires optional dependencies. Install with "
+            "`python -m pip install -r requirements-ragas.txt`. Missing: " + ", ".join(missing)
+        )
 
 
 def _load_corpus(path: Path) -> list[str]:
@@ -68,6 +86,7 @@ def _load_dataset(path: Path) -> list[dict]:
 
 def _build_judge():
     """Wire RAGAS to the configured (OpenAI-compatible) LLM + a local embedder."""
+    _require_judge_dependencies()
     from langchain_openai import ChatOpenAI
     from langchain_huggingface import HuggingFaceEmbeddings
     from ragas.llms import LangchainLLMWrapper
@@ -225,6 +244,7 @@ def run_scoring_stage(cached: dict, output_path: Path, limit: int | None = None)
         print(f"Scoring first {len(questions)} of {cached['dataset_size']} cached samples (--limit).", flush=True)
 
     # Validate cached inputs before loading optional judge integrations.
+    _require_judge_dependencies()
     from ragas import evaluate, EvaluationDataset, RunConfig
     from ragas.cost import get_token_usage_for_openai
     from ragas.metrics import (
@@ -365,15 +385,20 @@ def main() -> None:
         help="Run the pipeline stage and cache results, then stop before RAGAS scoring.",
     )
     args = parser.parse_args()
-    run(
-        Path(args.corpus),
-        Path(args.dataset),
-        Path(args.output),
-        args.limit,
-        Path(args.cache),
-        resume=args.resume,
-        pipeline_only=args.pipeline_only,
-    )
+    try:
+        if not args.pipeline_only:
+            _require_judge_dependencies()
+        run(
+            Path(args.corpus),
+            Path(args.dataset),
+            Path(args.output),
+            args.limit,
+            Path(args.cache),
+            resume=args.resume,
+            pipeline_only=args.pipeline_only,
+        )
+    except OptionalJudgeDependencyError as exc:
+        parser.exit(2, f"{exc}\n")
 
 
 if __name__ == "__main__":

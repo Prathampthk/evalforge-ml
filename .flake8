@@ -3,8 +3,7 @@ max-line-length = 120
 extend-ignore = E203,W503
 exclude =
     .git,
-    .venv,
-    .venv311,
+    .venv*,
     __pycache__,
     vector_store_data,
     evaluation/reports,

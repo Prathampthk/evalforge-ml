@@ -1,0 +1,8 @@
+........                                                                 [100%]
+=============================== warnings summary ===============================
+../opt/venv/lib/python3.11/site-packages/_pytest/cacheprovider.py:487
+  /opt/venv/lib/python3.11/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /validationtests/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/validationtests/pytest-cache-files-6tq0_kwc'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 3.85s

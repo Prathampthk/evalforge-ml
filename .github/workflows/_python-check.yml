@@ -47,6 +47,11 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-experiments.txt
+            requirements-training.txt
+            requirements-ragas.txt
+            requirements-serving.txt
+            constraints/security.txt
+            constraints/cpu.txt
             requirements-dev.txt
             pyproject.toml
             .flake8
@@ -54,7 +59,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade "pip>=26.2" "setuptools>=84.1"
           ${{ inputs.install_command }}
 
       - name: Run ${{ inputs.check_name }}
@@ -71,13 +76,35 @@ jobs:
 
       - name: Write job summary
         if: always()
+        env:
+          EVALFORGE_CHECK_NAME: ${{ inputs.check_name }}
+          EVALFORGE_CHECK_PYTHON: ${{ inputs.python_version }}
+          EVALFORGE_CHECK_INSTALL: ${{ inputs.install_command }}
+          EVALFORGE_CHECK_COMMAND: ${{ inputs.command }}
+          EVALFORGE_CHECK_RESULT: ${{ job.status }}
         shell: bash
         run: |
-          {
-            echo "## ${{ inputs.check_name }}"
-            echo ""
-            echo "- Python: ${{ inputs.python_version }}"
-            echo "- Install: \`${{ inputs.install_command }}\`"
-            echo "- Command: \`${{ inputs.command }}\`"
-            echo "- Result: ${{ job.status }}"
-          } >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          text = "\n".join([
+              "## " + os.environ["EVALFORGE_CHECK_NAME"],
+              "",
+              "- Python: " + os.environ["EVALFORGE_CHECK_PYTHON"],
+              "- Result: " + os.environ["EVALFORGE_CHECK_RESULT"],
+              "",
+              "### Install command",
+              "```sh",
+              os.environ["EVALFORGE_CHECK_INSTALL"],
+              "```",
+              "",
+              "### Check command",
+              "```sh",
+              os.environ["EVALFORGE_CHECK_COMMAND"],
+              "```",
+              "",
+          ])
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as stream:
+              stream.write(text)
+          PY

@@ -1,0 +1,13 @@
+{
+  "legacy_fixture.py": "e98d235b640cdfea8ee1bc014ac8801f929d8071d963c5d465c94e276ae7455e",
+  "legacy_check.py": "a8f9b8f8abbe8f7151a2baef8da4b3d65602b40916b3f2d728ab8fef4943c7cc",
+  "container_audit.py": "18c2120ac48f19ab0cf42aee8f39479e0298722704f2fa4f2b36831c0a7a81dd",
+  "retrieval_shutdown.py": "161629bb1a2daa7664b8ccbb9f762b611647498fc957a56fd41cc010a6b06b5c",
+  "optional_absence.py": "4c9d2058a05ec56ea37e04cbc2f6e0ed00abb8142438303c0d63d9d2795d8b7d",
+  "Dockerfile.optional": "d93ebf383e067a8d606c27723bb6134b22cbcfd1749faeeda0c067edf0764227",
+  "Dockerfile": "9fa18280d3fdb1e3db1efed248ffc7796a63607a5785f8f2c61d645ea8e8eb22",
+  "Dockerfile.retrieval": "0a116bf02b8919c02e1e298d2e6a526e4598f225a594263dfde3fe28c8d2fbc6",
+  "constraints/cpu.txt": "8d7c57ce12192d3a5ce4006040462a6eb16a530f158d191a528f7961ea698497",
+  ".github/workflows/ci.yml": "8bbdea3f5a4449366678dd9202610613bd3f0110d8635bf30a8829d894693829",
+  ".github/workflows/_python-check.yml": "ada146474884bfd22e8b15b9c84897700abd2ff9e4010e00a06bef8102245534"
+}

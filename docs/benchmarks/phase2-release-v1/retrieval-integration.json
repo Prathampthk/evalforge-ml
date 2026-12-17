@@ -1,0 +1,27 @@
+{
+  "status": "COMPLETE",
+  "started_at": "2026-12-17T01:11:39.895710+00:00",
+  "encoder": "synthetic-test-word-hash",
+  "scope": "actual Docker HTTP/FAISS snapshot integration, not semantic model performance",
+  "checks": {
+    "count": 13,
+    "version": "865c7b8129b94e75ab878a705d10d5f2",
+    "worker_pids": [
+      8,
+      9
+    ],
+    "concurrent_updates": 12,
+    "queries_during_updates": 40,
+    "stale_update_status": 409
+  },
+  "restart": {
+    "restored_worker_pids": [
+      8,
+      9
+    ],
+    "restored_version": "865c7b8129b94e75ab878a705d10d5f2",
+    "restored_count": 13,
+    "query_after_restart": "passed"
+  },
+  "completed_at": "2026-12-17T01:11:44.966861+00:00"
+}

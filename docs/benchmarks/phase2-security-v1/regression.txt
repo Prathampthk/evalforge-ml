@@ -1,0 +1,8 @@
+20 documents: tfidf-similarity-k1
+20 documents: tfidf-similarity-k3
+20 documents: tfidf-similarity-k5
+20 documents: tfidf-mmr-k1
+20 documents: tfidf-mmr-k3
+20 documents: tfidf-mmr-k5
+075b1d15617911452f45 COMPLETE artifacts/security-remediation/regression/report.json
+PASS: versioned deterministic retrieval quality baseline

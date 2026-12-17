@@ -5,9 +5,12 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 curl \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements-serving.txt .
+COPY constraints ./constraints
 # CPU wheels avoid downloading unused CUDA libraries on CPU deployment/CI hosts.
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+RUN pip install --no-cache-dir -c constraints/cpu.txt torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements-serving.txt
+# The base image's installer tooling also belongs to the audited runtime inventory.
+RUN python -m pip install --no-cache-dir --upgrade "pip>=26.2" "setuptools>=84.1"
 COPY config.py models.py vector_store.py telemetry.py ./
 COPY serving ./serving
 COPY evaluation/__init__.py evaluation/dataset.py evaluation/prepare_model.py ./evaluation/
