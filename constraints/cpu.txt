@@ -1,0 +1,2 @@
+# Match the validated PyPI release so the CPU wheel has auditable metadata.
+torch==2.15.0
