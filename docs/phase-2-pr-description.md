@@ -25,11 +25,11 @@ From a fresh Python 3.11+ virtual environment, run from the repository root:
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
-python -m pip_audit --local
+python -m pip_audit --strict --local -s osv
 python -m pip check
 OMP_NUM_THREADS=1 python -m pytest tests/
 python -m pip install -r requirements-ragas.txt
-python -m pip_audit --local
+python -m pip_audit --strict --local -s osv
 EVALFORGE_REQUIRE_RAGAS=1 RAGAS_DO_NOT_TRACK=true OMP_NUM_THREADS=1 python -m pytest tests/
 ```
 
