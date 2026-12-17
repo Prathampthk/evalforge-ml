@@ -14,4 +14,4 @@ See [final validation](../../phase-2-final-validation.md) for scope, failures fi
 - `validation-source.json.gz`: UTF-8 JSON mapping additional validation scripts/fixture Dockerfile to their exact source. Scripts use owned disposable resources and local fake LLMs; not production features.
 - `source-sha256.json`: source integrity records. `SHA256SUMS.json` covers the other evidence files.
 
-No model weights, full datasets, container binaries, provider credentials or live-judge accuracy results are included. New validation timing observations are not performance benchmarks. Remote CI evidence is added only after actual checks complete.
+No model weights, full datasets, container binaries, provider credentials or live-judge accuracy results are included. New validation timing observations are not performance benchmarks. `remote-ci.json` records the actual successful twelve-job code-validation run, exact commit and log excerpts, plus the initial reporting failure and fix. Later documentation-only heads are covered by the PR live checks.

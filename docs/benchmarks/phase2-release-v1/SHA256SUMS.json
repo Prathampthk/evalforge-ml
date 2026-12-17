@@ -1,5 +1,5 @@
 {
-  "README.md": "78c7f9e0573e5200c26dc713f62df292fb96d6c607aca669bcac57be27b2bd79",
+  "README.md": "42efe7fe64dc569d15cfae867f78421d76e73734a93e1aa21aab28336af5e471",
   "bandit.json": "441d0dc3cf5e0158468ab664918f7078bbd673d2f4bd241da83e290ce7b01907",
   "black.txt": "e6ec19e39bf5b956c50c008f15a26289a1c1d4ac29408e313fd04ae7a4c27953",
   "flake8.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -19,6 +19,7 @@
   "optional-pip-check.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
   "osv-positive-control.json": "516ef9f59821554802f6a42334fa95d0af21d27f1fcedb1675daedd528844cd1",
   "osv-positive-control.txt": "8ea3bc813eab4c1baf4b60f45228f16391a05070266c2920a675a07860efef85",
+  "remote-ci.json": "0454a24d897e706e7f1ae45fd3e5610f0194a4a50ce2709bee27b08194478f10",
   "retrieval-audit.json": "cfe70c528b0a41a3fa837a479549ca09e4dfe666d33f38184faf4aad608a687a",
   "retrieval-integration.json": "e53939cd89f09ccaa585b3c67e76890c53e9693de43bbe56212cf24c43a2d3c2",
   "retrieval-inventory.json": "03bdd68d9ee42f2252ab6f149af388619b34157f9408811c098ac492c1bec151",

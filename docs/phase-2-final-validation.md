@@ -1,10 +1,10 @@
 # Phase 2 final release validation
 
-Date: December 16, 2026 (America/Chicago). Branch: `phase-2-neural-ranking`. Release fixes: `83a9225`, following security remediation `2e4beab` / `ab0602a`. No merge or release publication is authorized or performed.
+Date: December 16, 2026 (America/Chicago). Branch: `phase-2-neural-ranking`. Release fixes: `83a9225` and CI reporting fix `b896416`, following security remediation `2e4beab` / `ab0602a`. No merge or release publication is authorized or performed.
 
 ## Current assessment
 
-**Local validation passes. Remote PR checks are pending.** Container dependency blockers were corrected and retested. [Raw evidence](benchmarks/phase2-release-v1/README.md) supplements the immutable previous benchmark, pre-merge and security bundles. This report supersedes the earlier statement that Docker was unavailable: Docker Desktop was started normally and Engine **29.9.2** responded successfully.
+**GO for personal review.** Local validation passes and all **12 configured CI jobs passed** on code commit `b896416`. [PR #2](https://github.com/Prathampthk/evalforge-ml/pull/2) is open and unmerged. [Verified code-validation run](https://github.com/Prathampthk/evalforge-ml/actions/runs/49950786600); later documentation-only heads are assessed by the PR’s live Checks tab. Container dependency blockers were corrected and retested. [Raw evidence](benchmarks/phase2-release-v1/README.md) supplements the immutable previous benchmark, pre-merge and security bundles. This report supersedes the earlier statement that Docker was unavailable: Docker Desktop was started normally and Engine **29.9.2** responded successfully.
 
 ## Container results
 
@@ -46,8 +46,16 @@ Two transient validation-harness assertions were corrected without changing appl
 
 No provider key was configured at the credential-presence check. Live provider scoring is therefore an **unverified optional capability**; no external judge requests or paid provider calls were made. Learned-model HTTP/container publication, real GPU execution, long-duration production behavior and unknown supply-chain risks remain outside the validated scope.
 
+## Verified remote CI
+
+The code-validation run on `b896416788ce9ed4ff94a076b622961c6e2cfa62` completed successfully: all **12 jobs**, including three strict runtime security profiles, optional installed-environment audit/full suite, core full suite, learned offline smoke, ranking regression, static checks and actual Docker integration. Core and optional suites each report **197 passed**, one warning. The CI Docker report verifies 12 concurrent additions, 40 reads during writes, both workers, stale CAS 409 and persistence of 13 IDs/version/query across restart. This adds Linux x64 CI coverage to local Linux arm64 container validation.
+
+The initial run failed three summary-reporting steps after their dependency scans succeeded. Direct shell interpolation of the quoted `pip-audit>=2.7,<3` install command was misparsed. `b896416` passes summary fields through environment variables and writes them as text with Python. A local regression preserved quotes, multiple lines and command-substitution syntax without execution, and every corrected CI job passed. No security check was disabled or ignored.
+
+The optional annotation-evaluation workflow was skipped by its existing label condition. It is separate from the twelve CI jobs and does not indicate skipped tests in the full suites. Branch-protection administration is not exposed by the connector; this report certifies the configured visible CI results, not unseen administration settings. [Machine-readable CI evidence](benchmarks/phase2-release-v1/remote-ci.json) retains exact head, run, job IDs and key log excerpts.
+
 ## Reproduce and review
 
 Run the supported builds and the existing retrieval integration command from [the security review](phase-2-security-review.md#docker-status-and-commands). CPU installs now share `constraints/cpu.txt`. The additional fixture/auditor sources are preserved by filename in `validation-source.json.gz`; the image IDs, exact inventories, raw results and source hashes are in the release evidence bundle. Do not treat uncontrolled validation-call times as fresh performance benchmarks.
 
-The [PR description](phase-2-pr-description.md) is prepared from actual results. The feature branch may be pushed and a PR created now that local validation passes. Final GO/NO-GO and remote CI links will be recorded after required checks finish. **The PR must remain unmerged until the user personally reviews and approves it.**
+The [PR description](phase-2-pr-description.md) is prepared from actual results. The feature branch is pushed and PR #2 is open for review. Technical validation supports GO within the documented scope; check the PR’s live status for the final documentation head. **The PR must remain unmerged until the user personally reviews and approves it.**

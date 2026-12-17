@@ -2,7 +2,7 @@
 
 Date: December 16, 2026, America/Chicago. Starting point: `phase-2-neural-ranking`, `c324c79` (review fixes `80d3793`). This work does not merge, push, rewrite history, retrain the SciFact models or replace historical evidence.
 
-> Final validation follow-up: [both supported containers and the optional profile now pass](phase-2-final-validation.md), including strict complete-inventory audits. Earlier Docker-unavailable statements below record the security review at that time; remote PR checks are the remaining release condition.
+> Final validation follow-up: [both supported containers and the optional profile now pass](phase-2-final-validation.md), including strict complete-inventory audits. Earlier Docker-unavailable statements below record the security review at that time; all 12 configured remote CI jobs subsequently passed on the validated code commit. The final report and PR live checks carry current release status.
 
 ## Decision and scope
 
